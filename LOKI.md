@@ -1,0 +1,45 @@
+# Kalorilaskuri – loki
+
+Sovellus: https://jokkeek.github.io/kalorilaskuri/
+Repo: https://github.com/jokkeek/kalorilaskuri
+
+## 14.12.2026
+
+### Klo 21.48 – Prototyyppi Clauden artifaktina
+- Rakennettiin selaimessa toimiva kalorilaskuri yhtenä tiedostona (`index.html`). Käyttöliittymä on suomeksi ja suunniteltu ensisijaisesti mobiiliin.
+- Välilehdet:
+  - **Päivä**: rengasmittari jäljellä olevista kaloreista, makropalkit (proteiini, hiilihydraatit, rasva), kirjaukset aterioittain ja päivien selaus.
+  - **Lisää**: viivakoodin skannaus tai käsin syöttö, haku omista tuotteista ja noin 30 yleisestä ruoasta, uuden tuotteen syöttö käsin.
+  - **Paino**: punnitusten kirjaus, painokäyrä sekä muutos 7 päivässä ja alusta.
+  - **Tavoite**: profiili (sukupuoli, ikä, pituus, paino, aktiivisuus, tavoite) ja kaloritavoite.
+- Kaloritavoitteen kaava: Mifflin–St Jeor -perusaineenvaihdunta × aktiivisuuskerroin (1,2–1,9) ± tavoitteen muutos (−750…+500 kcal). Alaraja on 1 200 kcal naisille ja 1 500 kcal miehille. Oman kcal-tavoitteen voi myös syöttää itse.
+- Makrotavoitteet: proteiinia 1,6 g painokiloa kohden, rasvasta 30 % energiasta, loput hiilihydraatteja.
+- Julkaistiin Clauden artifaktina "Kalorilaskuri". Siellä tiedot tallentuvat Claude-tilille, ja Claude osaa lukea ravintoarvot pakkauksen kuvasta sekä arvioida annoksen tekstikuvauksesta.
+- Rajoitus: artifaktin sivu ei saa käyttää kameraa suoraan eikä hakea tietoja Open Food Factsista. Siellä viivakoodi luetaan otetusta kuvasta.
+
+### Klo 21.57 – Ohjeet oikeaan käyttöön
+- Joel totesi, ettei sovellus ole hyödyllinen ilman kunnollista viivakoodin lukua ja tuotetietojen hakua.
+- Ratkaisuksi valittiin GitHub Pages: sama `index.html` omassa osoitteessa, jolloin:
+  - kamera aukeaa ja lukee viivakoodin videokuvasta jatkuvasti (selaimen BarcodeDetector tai ZXing-kirjasto 0.21.3)
+  - tuotteen nimi ja ravintoarvot haetaan Open Food Factsista viivakoodin perusteella.
+- Tällä tavalla tiedot tallentuvat puhelimen selaimeen (localStorage-avain `kalorilaskuri.v1`), eivätkä ne siirry laitteelta toiselle.
+
+### Klo 22.06–22.26 – GitHub-repo
+- Joel loi julkisen repon `jokkeek/kalorilaskuri`, latasi `index.html`:n ja laittoi GitHub Pagesin päälle (haara `main`, juurikansio).
+- Joel yhdisti GitHub-tilinsä Claudeen ja lisäsi repon Claude-projektiin, jotta Claude voi tehdä muutoksia suoraan.
+- Tarkistettiin, että repossa on uusin versio ja että Pages on päällä.
+
+### Klo 22.29 – Tavoitepaino ja aika-arvio
+- Tavoite-sivulle lisättiin tavoitepaino-kenttä ja kortti, joka näyttää jokaiselle tahdille (noin 0,25, 0,5 tai 0,75 kg viikossa):
+  - päivän kalorimäärän
+  - keston viikkoina tai kuukausina
+  - arvioidun päivän, jolloin tavoite saavutetaan.
+- Kortin rivistä voi valita tahdin tavoitteeksi. Jos tavoitepaino on nykyistä suurempi, kortti näyttää painonnousun tahdit.
+- Arvio perustuu siihen, että noin 7 700 kcal vastaa kiloa ja että kulutus pysyy samana.
+- Paino-sivun käyrään lisättiin tavoiteviiva, ja sivu näyttää, montako kiloa tavoitteeseen on jäljellä.
+- Muutos vietiin `main`-haaraan (commit 95864be).
+
+## Avoimet asiat
+- Kameraskannausta ja Open Food Facts -hakua ei ole vielä testattu oikealla puhelimella.
+- Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
+- GitHub Pages -versiossa tietoja ei voi varmuuskopioida eikä synkronoida laitteiden välillä.
