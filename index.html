@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalorilaskuri</title>
-<meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella. Ulkoasussa on tomaatinpunainen yläosa, iso rengasmittari päivän kaloreista ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
+<meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella sekä arvion, kuinka monessa viikossa tavoitepaino saavutetaan eri tahdeilla. Ulkoasussa on tomaatinpunainen yläosa, iso rengasmittari päivän kaloreista ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +74,10 @@ section{display:none}section.on{display:block}
 .note{font-size:13px;color:var(--mut);margin:18px 0}
 .tgt{font-size:44px;font-weight:800;color:var(--redd);line-height:1}
 .steps{display:grid;gap:6px;margin-top:10px}
+.plan{display:grid;gap:6px;margin-top:10px}
+.plan button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 12px;height:auto;font-weight:400}
+.plan button.on{border-color:var(--redd)}
+.plan b{font-size:18px}.plan small{color:var(--mut);font-size:13px}.plan .r{text-align:end}
 .steps div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
 @media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .5s}}
 </style>
@@ -166,6 +170,8 @@ section{display:none}section.on{display:block}
    <div><label for="pH">Pituus (cm)</label><input id="pH" type="number" inputmode="numeric"></div>
    <div><label for="pW">Paino (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
   </div>
+  <label for="pTW">Tavoitepaino (kg)</label>
+  <input id="pTW" type="number" inputmode="decimal" step="0.1" placeholder="esim. 78">
   <label for="pAct">Aktiivisuus</label>
   <select id="pAct">
    <option value="1.2">Vähän liikkuva (istumatyö, ei liikuntaa)</option>
@@ -183,6 +189,7 @@ section{display:none}section.on{display:block}
    <option value="250">Painonnousu maltillisesti (noin +0,25 kg/vko)</option>
    <option value="500">Painonnousu (noin +0,5 kg/vko)</option>
   </select>
+  <div class="card" id="pPlan" hidden></div>
   <label for="pManual">Oma tavoite (kcal), jos haluat ohittaa laskelman</label>
   <input id="pManual" type="number" inputmode="numeric" placeholder="tyhjä = laskettu">
   <button class="lime" id="pSave" style="width:100%;margin-top:16px">Tallenna profiili</button>
@@ -506,7 +513,7 @@ function renderWeight(){
   const last=ws.at(-1),first=ws[0];
   const wk=ws.filter(w=>parseYmd(w.d)>=new Date(Date.now()-7*864e5));
   const chg7=last&&wk.length>1?last.kg-wk[0].kg:null;
-  $('wKpi').innerHTML=last?`<div><b>${fmt(last.kg,1)}</b><span>viimeisin kg</span></div><div><b>${chg7==null?'–':(chg7>0?'+':'')+fmt(chg7,1)}</b><span>muutos 7 pv</span></div><div><b>${(last.kg-first.kg>0?'+':'')+fmt(last.kg-first.kg,1)}</b><span>muutos alusta</span></div>`:'<p class="empty" style="width:100%">Kirjaa ensimmäinen punnitus.</p>';
+  $('wKpi').innerHTML=last?`<div><b>${fmt(last.kg,1)}</b><span>viimeisin kg</span></div><div><b>${chg7==null?'–':(chg7>0?'+':'')+fmt(chg7,1)}</b><span>muutos 7 pv</span></div><div><b>${(last.kg-first.kg>0?'+':'')+fmt(last.kg-first.kg,1)}</b><span>muutos alusta</span></div>${num(S.profile.tw)?`<div><b>${fmt(Math.abs(last.kg-num(S.profile.tw)),1)}</b><span>kg tavoitteeseen (${fmt(num(S.profile.tw),1)})</span></div>`:''}`:'<p class="empty" style="width:100%">Kirjaa ensimmäinen punnitus.</p>';
   $('wList').innerHTML=ws.slice().reverse().map(w=>`<div class="item"><div class="n">${parseYmd(w.d).toLocaleDateString('fi-FI')}</div><span class="k">${fmt(w.kg,1)} kg</span><button class="x" data-wd="${w.d}" aria-label="Poista punnitus ${w.d}">×</button></div>`).join('');
   drawChart();
 }
@@ -516,7 +523,8 @@ function drawChart(){
   const ws=Object.keys(S.weights).sort().map(k=>({t:parseYmd(k).getTime(),kg:S.weights[k],d:k}));
   if(ws.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Käyrä piirtyy kahden punnituksen jälkeen</text>`;return}
   const L=40,R=12,T=14,B=28;
-  let lo=Math.min(...ws.map(w=>w.kg)),hi=Math.max(...ws.map(w=>w.kg));if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
+  const tw=num(S.profile.tw);
+  let lo=Math.min(...ws.map(w=>w.kg),tw||Infinity),hi=Math.max(...ws.map(w=>w.kg),tw||-Infinity);if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
   lo=Math.floor(lo);hi=Math.ceil(hi);
   const t0=ws[0].t,t1=ws.at(-1).t||t0+1;
   const x=t=>L+(W-L-R)*(t-t0)/((t1-t0)||1),y=kg=>T+(H-T-B)*(1-(kg-lo)/(hi-lo));
@@ -524,6 +532,7 @@ function drawChart(){
   for(let v=lo;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`;
   const dl=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
   g+=`<text x="${L}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${dl(t0)}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${dl(t1)}</text>`;
+  if(tw)g+=`<line x1="${L}" x2="${W-R}" y1="${y(tw)}" y2="${y(tw)}" stroke="var(--p)" stroke-width="2" stroke-dasharray="6 5"/><text x="${L+6}" y="${y(tw)-6}" font-size="12" fill="var(--p)">tavoite ${fmt(tw,1)} kg</text>`;
   const pts=ws.map(w=>`${x(w.t).toFixed(1)},${y(w.kg).toFixed(1)}`).join(' ');
   g+=`<polyline points="${pts}" fill="none" stroke="var(--redd)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   g+=ws.map(w=>`<circle cx="${x(w.t)}" cy="${y(w.kg)}" r="4" fill="var(--redd)"><title>${w.d}: ${w.kg} kg</title></circle>`).join('');
@@ -536,7 +545,7 @@ const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
 function renderProfile(){
   const p=S.profile;
   $('pSex').value=p.sex||'m';$('pAge').value=p.age||'';$('pH').value=p.height||'';
-  $('pW').value=latestWeight()||p.weight||'';$('pAct').value=p.act||'1.375';$('pGoal').value=p.goal??'-500';$('pManual').value=p.manual||'';
+  $('pW').value=latestWeight()||p.weight||'';$('pAct').value=p.act||'1.375';$('pGoal').value=p.goal??'-500';$('pManual').value=p.manual||'';$('pTW').value=p.tw||'';
   showTarget();
 }
 function showTarget(){
@@ -547,11 +556,39 @@ function showTarget(){
   if(c.floored)rows.push(['Nostettu turvalliseen minimiin',fmt(c.target)+' kcal']);
   if(c.manual)rows.push(['Oma tavoite käytössä',fmt(c.target)+' kcal']);
   $('pSteps').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  showPlan(c);
 }
+function kcalFor(c,adj){const floor=S.profile.sex==='f'?1200:1500;return Math.max(floor,Math.round((c.tdee+adj)/10)*10)}
+function showPlan(c){
+  const box=$('pPlan'),tw=num(S.profile.tw);
+  if(!c||!tw){box.hidden=true;return}
+  box.hidden=false;
+  const diff=tw-c.w,dir=Math.sign(diff);
+  if(Math.abs(diff)<0.1){box.innerHTML='<h3>Olet tavoitepainossasi</h3><p class="hint">Valitse tavoitteeksi painon ylläpito.</p>';return}
+  const opts=(dir<0?[-250,-500,-750]:[250,500]).map(adj=>({adj,kcal:kcalFor(c,adj)}));
+  if(c.manual)opts.push({adj:null,kcal:c.target});
+  const rows=opts.map(o=>{
+    const daily=o.kcal-c.tdee; // todellinen ero kulutukseen
+    const perWeek=daily*7/7700;
+    const ok=Math.sign(perWeek)===dir&&Math.abs(perWeek)>0.01;
+    const weeks=ok?Math.abs(diff/perWeek):null;
+    const when=ok?(()=>{const d=new Date();d.setDate(d.getDate()+Math.round(weeks*7));return d.toLocaleDateString('fi-FI',{day:'numeric',month:'numeric',year:'numeric'})})():'';
+    const dur=!ok?'ei etene':weeks<10?`${fmt(weeks,1)} viikkoa`:`${fmt(weeks/4.345,1)} kk`;
+    const lbl=o.adj==null?'Oma kcal-tavoitteesi':`${o.adj>0?'+':'−'}${{250:'0,25',500:'0,5',750:'0,75'}[Math.abs(o.adj)]} kg/vko`;
+    const on=o.adj==null?c.manual:(!c.manual&&String(o.adj)===String(S.profile.goal));
+    return `<button ${o.adj==null?'disabled':`data-adj="${o.adj}"`} class="${on?'on':''}"><b>${lbl}</b><b class="r">${dur}</b><small>${fmt(o.kcal)} kcal/pv${ok&&Math.abs(perWeek)<Math.abs(o.adj||0)*7/7700-0.01?' (rajattu minimiin, hitaampi)':''}</small><small class="r">${when?'arviolta '+when:''}</small></button>`;
+  }).join('');
+  box.innerHTML=`<h3>${fmt(c.w,1)} kg → ${fmt(tw,1)} kg (${diff>0?'+':'−'}${fmt(Math.abs(diff),1)} kg)</h3><p class="hint">Kuinka kauan tavoitteeseen menee eri tahdeilla. Valitse tahti napauttamalla.</p><div class="plan">${rows}</div><p class="hint">Arvio olettaa, että kulutus pysyy samana. Painon laskiessa kulutus pienenee, joten loppumatka hidastuu hieman.</p>`;
+}
+$('pPlan').addEventListener('click',e=>{
+  const b=e.target.closest('[data-adj]');if(!b)return;
+  $('pGoal').value=b.dataset.adj;$('pManual').value='';
+  $('pGoal').dispatchEvent(new Event('input'));
+});
 function readProfile(){
-  return {sex:$('pSex').value,age:num($('pAge').value),height:num($('pH').value),weight:num($('pW').value),act:$('pAct').value,goal:$('pGoal').value,manual:num($('pManual').value)||''};
+  return {sex:$('pSex').value,age:num($('pAge').value),height:num($('pH').value),weight:num($('pW').value),act:$('pAct').value,goal:$('pGoal').value,manual:num($('pManual').value)||'',tw:num($('pTW').value)||''};
 }
-['pSex','pAge','pH','pW','pAct','pGoal','pManual'].forEach(i=>$(i).addEventListener('input',()=>{
+['pSex','pAge','pH','pW','pTW','pAct','pGoal','pManual'].forEach(i=>$(i).addEventListener('input',()=>{
   const keep=S.profile;S.profile=readProfile();
   const hasW=Object.keys(S.weights).length;const w=S.weights;if(i==='pW'&&hasW)S.weights={};
   showTarget();S.profile=keep;S.weights=w;
@@ -560,7 +597,7 @@ $('pSave').onclick=()=>{
   S.profile=readProfile();put('profile',S.profile);
   const w=num($('pW').value),t=ymd(new Date());
   if(w&&w!==latestWeight()){S.weights[t]=Math.round(w*10)/10;put('w-'+t,{date:t,kg:S.weights[t]});renderWeight()}
-  showTarget();renderDay();
+  showTarget();renderDay();renderWeight();
   const b=$('pSave');b.textContent='Tallennettu';setTimeout(()=>b.textContent='Tallenna profiili',1500);
 };
 
