@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalorilaskuri</title>
+<meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella. Ulkoasussa on tomaatinpunainen yläosa, iso rengasmittari päivän kaloreista ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#17121c);--ink:light-dark(#22172c,#f4eef7);--mut:light-dark(#6d6275,#b3a8bb);
+--red:#ef3e36;--redd:light-dark(#ef3e36,#b8241e);--plum:light-dark(#2b1d3a,#2b1d3a);--lime:#c6f432;
+--card:light-dark(#f6f2f7,#231b2b);--line:light-dark(#e6dfe9,#3a2f44);--p:#3f8efc;--c:#f5a623;--f:#b052e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+h2{font-size:22px;margin:22px 0 10px}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;background:var(--plum);color:#fff;font-weight:500}
+button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.lime{background:var(--lime);color:#22172c;font-weight:700}
+button.x{background:none;color:var(--mut);min-width:44px;padding:0;font-size:20px}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:var(--redd);color:#fff;padding:14px 0 26px}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:20px;font-weight:800}
+.sync{font-size:13px;opacity:.9}
+.datebar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.datebar button{background:rgba(255,255,255,.18);min-width:44px;padding:0}
+.datebar b{min-width:150px;text-align:center;font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:10px}
+.ring{width:min(64vw,250px);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .big{font-size:clamp(38px,11vw,52px);font-weight:800;line-height:1}
+.ring .sm{font-size:14px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:14px;text-align:center}
+.stats div{background:rgba(0,0,0,.16);border-radius:12px;padding:8px 4px}
+.stats b{display:block;font-size:20px}.stats span{font-size:13px;opacity:.9}
+.macros{display:grid;gap:8px;margin-top:16px}
+.mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.meal h3{font-size:16px;display:flex;justify-content:space-between;margin:16px 0 6px;color:var(--mut);font-weight:500}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .n{flex:1}.item .n small{display:block;color:var(--mut);font-size:13px}
+.item .k{font-weight:700;white-space:nowrap}
+.empty{color:var(--mut);padding:18px;text-align:center;background:var(--card);border-radius:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.scan{display:grid;gap:10px;margin-top:16px}
+.scan .main{min-height:64px;font-size:18px;background:var(--redd)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.msg{padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f12);margin:10px 0;font-size:15px}
+.msg.ok{background:light-dark(#e7f9c7,#26330f)}
+.list{max-height:320px;overflow:auto}
+.pick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px;font-weight:400}
+.pick small{color:var(--mut)}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{flex:1 1 100px;background:var(--card);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:26px;font-weight:800}.kpi span{font-size:13px;color:var(--mut)}
+#chart{width:100%;height:220px;display:block}
+video{width:100%;border-radius:14px;background:#000;max-height:50vh}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--plum);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{color:#cfc4d9;text-decoration:none;text-align:center;padding:10px 0 12px;font-size:13px;display:grid;justify-items:center;gap:2px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--lime)}
+section{display:none}section.on{display:block}
+.note{font-size:13px;color:var(--mut);margin:18px 0}
+.tgt{font-size:44px;font-weight:800;color:var(--redd);line-height:1}
+.steps{display:grid;gap:6px;margin-top:10px}
+.steps div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+@media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .5s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Kalorilaskuri</h1><span class="sync" id="sync">Ladataan…</span></div>
+  <div id="dayHead">
+   <div class="datebar"><button id="prev" aria-label="Edellinen päivä">‹</button><b id="dlabel">Tänään</b><button id="next" aria-label="Seuraava päivä">›</button></div>
+   <div class="hero">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#c6f432" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+     <div class="mid"><span class="sm" id="leftLbl">jäljellä</span><span class="big" id="left">–</span><span class="sm">kcal</span></div></div>
+    <div class="stats"><div><b id="sTarget">–</b><span>tavoite</span></div><div><b id="sEaten">0</b><span>syöty</span></div><div><b id="sWeight">–</b><span>paino kg</span></div></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="paiva">
+  <div class="macros" id="macros"></div>
+  <div id="meals"></div>
+  <div class="scan"><button class="main" data-go="lisaa">+ Lisää ruoka</button></div>
+ </section>
+
+ <section id="lisaa">
+  <h2>Lisää ruoka</h2>
+  <div class="scan">
+   <button class="main" id="scanBtn">Skannaa viivakoodi</button>
+   <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+   <div id="live" hidden><video id="vid" playsinline muted></video><button class="alt" id="stopCam" style="width:100%;margin-top:8px">Sulje kamera</button></div>
+   <div class="row"><input id="code" inputmode="numeric" placeholder="tai kirjoita viivakoodi" aria-label="Viivakoodi"><button class="alt" id="codeBtn" style="flex:0 0 auto">Hae</button></div>
+   <p class="hint" id="scanHint">Ota kuva viivakoodista, sovellus lukee numeron kuvasta.</p>
+  </div>
+  <div id="lookupMsg"></div>
+
+  <div class="card" id="form" hidden>
+   <h3 id="fTitle">Tuote</h3>
+   <label for="fName">Nimi</label><input id="fName">
+   <div class="grid2">
+    <div><label for="fKcal">kcal / 100 g</label><input id="fKcal" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="fP">Proteiini g / 100 g</label><input id="fP" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="fC">Hiilihydraatit g / 100 g</label><input id="fC" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="fF">Rasva g / 100 g</label><input id="fF" type="number" inputmode="decimal" step="any"></div>
+   </div>
+   <div id="aiLabel" hidden><button class="alt" id="labelBtn" style="width:100%;margin-top:12px">Lue ravintoarvot pakkauksen kuvasta</button><input type="file" id="labelPhoto" accept="image/*" capture="environment" hidden></div>
+   <div class="grid2">
+    <div><label for="fG">Määrä (g)</label><input id="fG" type="number" inputmode="decimal" value="100"></div>
+    <div><label for="fMeal">Ateria</label><select id="fMeal"></select></div>
+   </div>
+   <p class="hint" id="fCalc"></p>
+   <div class="row" style="margin-top:12px"><button class="lime" id="addBtn">Lisää päiväkirjaan</button><button class="alt" id="cancelBtn" style="flex:0 0 auto">Peru</button></div>
+  </div>
+
+  <h2>Hae ruokaa</h2>
+  <input id="q" placeholder="Hae omista ja yleisistä ruoista" aria-label="Hae ruokaa">
+  <div class="list" id="results"></div>
+  <div class="row" style="margin-top:10px"><button class="alt" id="newBtn">Syötä uusi tuote käsin</button></div>
+  <div class="card" id="aiText" hidden>
+   <h3>Arvioi annos tekstistä</h3>
+   <p class="hint">Kirjoita esim. "lautasellinen makaronilaatikkoa ja lasi maitoa". Claude arvioi kalorit.</p>
+   <div class="row" style="margin-top:8px"><input id="aiQ" aria-label="Annoksen kuvaus"><button id="aiBtn" style="flex:0 0 auto">Arvioi</button></div>
+  </div>
+ </section>
+
+ <section id="paino">
+  <h2>Paino</h2>
+  <div class="kpi" id="wKpi"></div>
+  <div class="card">
+   <div class="grid2">
+    <div><label for="wKg">Paino (kg)</label><input id="wKg" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="wDate">Päivä</label><input id="wDate" type="date"></div>
+   </div>
+   <button class="lime" id="wAdd" style="width:100%;margin-top:12px">Tallenna paino</button>
+  </div>
+  <svg id="chart" role="img" aria-label="Painokäyrä"></svg>
+  <div id="wList"></div>
+ </section>
+
+ <section id="profiili">
+  <h2>Kaloritavoite</h2>
+  <div class="card">
+   <div class="tgt" id="pTarget">–</div><div>kcal päivässä</div>
+   <div class="steps" id="pSteps"></div>
+  </div>
+  <div class="grid2">
+   <div><label for="pSex">Sukupuoli</label><select id="pSex"><option value="m">Mies</option><option value="f">Nainen</option></select></div>
+   <div><label for="pAge">Ikä</label><input id="pAge" type="number" inputmode="numeric"></div>
+   <div><label for="pH">Pituus (cm)</label><input id="pH" type="number" inputmode="numeric"></div>
+   <div><label for="pW">Paino (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
+  </div>
+  <label for="pAct">Aktiivisuus</label>
+  <select id="pAct">
+   <option value="1.2">Vähän liikkuva (istumatyö, ei liikuntaa)</option>
+   <option value="1.375">Kevyesti aktiivinen (liikuntaa 1–3 krt/vko)</option>
+   <option value="1.55">Kohtalaisen aktiivinen (3–5 krt/vko)</option>
+   <option value="1.725">Erittäin aktiivinen (6–7 krt/vko)</option>
+   <option value="1.9">Huippuaktiivinen (raskas työ + treeni)</option>
+  </select>
+  <label for="pGoal">Tavoite</label>
+  <select id="pGoal">
+   <option value="-750">Laihdutus nopeasti (noin −0,75 kg/vko)</option>
+   <option value="-500">Laihdutus (noin −0,5 kg/vko)</option>
+   <option value="-250">Laihdutus maltillisesti (noin −0,25 kg/vko)</option>
+   <option value="0">Painon ylläpito</option>
+   <option value="250">Painonnousu maltillisesti (noin +0,25 kg/vko)</option>
+   <option value="500">Painonnousu (noin +0,5 kg/vko)</option>
+  </select>
+  <label for="pManual">Oma tavoite (kcal), jos haluat ohittaa laskelman</label>
+  <input id="pManual" type="number" inputmode="numeric" placeholder="tyhjä = laskettu">
+  <button class="lime" id="pSave" style="width:100%;margin-top:16px">Tallenna profiili</button>
+  <p class="note">Laskelma käyttää Mifflin–St Jeor -kaavaa (perusaineenvaihdunta) kerrottuna aktiivisuuskertoimella. Noin 7 700 kcal vastaa kiloa kehon painoa. Arvio on suuntaa-antava, ei lääketieteellinen neuvo.</p>
+ </section>
+</main>
+
+<nav>
+ <a href="#paiva" data-t="paiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Päivä</a>
+ <a href="#lisaa" data-t="lisaa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14"/></svg>Lisää</a>
+ <a href="#paino" data-t="paino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Paino</a>
+ <a href="#profiili" data-t="profiili"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Tavoite</a>
+</nav>
+
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(n,d=0)=>Number(n||0).toLocaleString('fi-FI',{maximumFractionDigits:d,minimumFractionDigits:0});
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const MEALS=['Aamiainen','Lounas','Päivällinen','Iltapala','Välipalat'];
+
+const COMMON=[
+['Kaurapuuro, vedellä keitetty',62,2.3,10.5,1.2],['Ruisleipä',214,7.5,38,2.4],['Sekaleipä',245,8,43,3.5],
+['Banaani',95,1.2,21,0.3],['Omena',50,0.3,11,0.2],['Appelsiini',45,0.9,9,0.2],['Mustikka',40,0.7,7,0.6],
+['Maito 1,5 %',46,3.4,4.8,1.5],['Rasvaton maito',35,3.4,4.8,0.1],['Kaurajuoma',45,1,6.5,1.5],
+['Maustamaton jogurtti',60,4,4.5,2.5],['Maitorahka, maustamaton',62,11,3.5,0.2],['Raejuusto',95,12,2,4],
+['Kananmuna, keitetty',140,12.5,0.5,10],['Juusto 17 %',280,28,0,17],['Voi',720,0.6,0.6,80],['Margariini 60 %',530,0,0.5,60],
+['Kanan rintafile, kypsä',150,31,0,2.5],['Naudan jauheliha 10 %, kypsä',215,26,0,12],['Lohi, kypsä',210,22,0,13],
+['Peruna, keitetty',75,2,16,0.1],['Riisi, keitetty',130,2.7,28,0.3],['Pasta, keitetty',150,5,30,0.9],
+['Makaronilaatikko',150,8,15,6],['Lihakeitto',50,4,4,2],['Tomaatti',20,0.9,3,0.2],['Kurkku',12,0.6,2,0.1],
+['Porkkana',35,0.8,7,0.2],['Pähkinäsekoitus',620,18,13,54],['Maitosuklaa',540,7,57,31],['Kahvi, musta',2,0.1,0,0],
+['Appelsiinimehu',45,0.7,10,0.1],['Olut 4,7 %',42,0.4,3,0]
+].map(([name,kcal,p,c,f])=>({name,kcal,p,c,f,common:true}));
+
+/* ---------- tila ja tallennus ---------- */
+let S={profile:{},days:{},weights:{},products:{}};
+let db=null,col=null,mode='local';
+const LS='kalorilaskuri.v1';
+try{const raw=localStorage.getItem(LS);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const setSync=t=>$('sync').textContent=t;
+async function put(id,data){
+  saveLocal();
+  if(mode!=='cloud')return;
+  try{await col.doc(id).set(data)}catch(e){setSync('Tallennus epäonnistui')}
+}
+async function drop(id){
+  saveLocal();
+  if(mode!=='cloud')return;
+  try{await col.doc(id).delete()}catch(e){setSync('Poisto epäonnistui')}
+}
+const saveDay=d=>put('day-'+d,{date:d,items:S.days[d]||[]});
+async function initCloud(){
+  if(!window.claude?.use){setSync('Tallennettu tähän selaimeen');return}
+  const timer=setTimeout(()=>{if(mode==='local')setSync('Tallennettu tähän selaimeen')},10000);
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u){clearTimeout(timer);setSync('Tallennettu tähän selaimeen');return}
+    const id=await u.id();
+    db=d;col=db.collection('data/users/'+id);
+    const snap=await col.get();
+    clearTimeout(timer);
+    const fresh={profile:{},days:{},weights:{},products:{}};
+    for(const doc of snap.docs){
+      const v=doc.data(),k=doc.id;
+      if(k==='profile')fresh.profile={...v};
+      else if(k.startsWith('day-'))fresh.days[v.date]=[...(v.items||[])];
+      else if(k.startsWith('w-'))fresh.weights[v.date]=v.kg;
+      else if(k.startsWith('p-'))fresh.products[v.code]={...v};
+    }
+    const cloudEmpty=snap.docs.length===0&&!snap.metadata?.fromCache;
+    const localHas=Object.keys(S.days).length||Object.keys(S.weights).length||S.profile.age;
+    mode='cloud';
+    if(cloudEmpty&&localHas){
+      // siirretään tähän selaimeen jo tallennetut tiedot pilveen
+      if(S.profile.age)await put('profile',S.profile);
+      for(const d in S.days)await saveDay(d);
+      for(const d in S.weights)await put('w-'+d,{date:d,kg:S.weights[d]});
+      for(const c in S.products)await put('p-'+c,S.products[c]);
+    }else S=fresh;
+    saveLocal();
+    setSync('Tallennettu tilillesi');
+    renderAll();
+  }catch(e){clearTimeout(timer);mode='local';setSync('Tallennettu tähän selaimeen')}
+}
+
+/* ---------- laskenta ---------- */
+const latestWeight=()=>{const ks=Object.keys(S.weights).sort();return ks.length?S.weights[ks.at(-1)]:num(S.profile.weight)||0};
+function calc(){
+  const p=S.profile,w=latestWeight()||num(p.weight),h=num(p.height),a=num(p.age);
+  if(!w||!h||!a)return null;
+  const bmr=10*w+6.25*h-5*a+(p.sex==='f'?-161:5);
+  const act=num(p.act||1.2),tdee=bmr*act,adj=num(p.goal||0);
+  const floor=p.sex==='f'?1200:1500;
+  let target=Math.round((tdee+adj)/10)*10,floored=false;
+  if(target<floor){target=floor;floored=true}
+  if(num(p.manual)>0)target=Math.round(num(p.manual));
+  return {bmr,act,tdee,adj,target,floored,w,manual:num(p.manual)>0};
+}
+const kcalOf=it=>it.kcal*it.g/100;
+
+/* ---------- päivänäkymä ---------- */
+let day=ymd(new Date());
+function dayLabel(d){
+  const t=ymd(new Date()),y=new Date();y.setDate(y.getDate()-1);
+  if(d===t)return 'Tänään';if(d===ymd(y))return 'Eilen';
+  return parseYmd(d).toLocaleDateString('fi-FI',{weekday:'short',day:'numeric',month:'numeric'});
+}
+function renderDay(){
+  $('dlabel').textContent=dayLabel(day);
+  $('next').disabled=day>=ymd(new Date());
+  const items=S.days[day]||[],c=calc();
+  const eaten=items.reduce((s,i)=>s+kcalOf(i),0);
+  const target=c?.target||0;
+  $('sTarget').textContent=target?fmt(target):'–';
+  $('sEaten').textContent=fmt(eaten);
+  const lw=latestWeight();$('sWeight').textContent=lw?fmt(lw,1):'–';
+  if(target){
+    const left=target-eaten;
+    $('left').textContent=fmt(Math.abs(left));
+    $('leftLbl').textContent=left>=0?'jäljellä':'yli tavoitteen';
+    const frac=Math.min(eaten/target,1);
+    $('arc').style.strokeDashoffset=276.46*(1-frac);
+    $('arc').setAttribute('stroke',left>=0?'#c6f432':'#ffd23f');
+  }else{
+    $('left').textContent=fmt(eaten);$('leftLbl').textContent='syöty';
+    $('arc').style.strokeDashoffset=276.46;
+  }
+  const tot={p:0,c:0,f:0};items.forEach(i=>{for(const k in tot)tot[k]+=(i[k]||0)*i.g/100});
+  // makrotavoitteet: proteiini 1,6 g/kg, rasva 30 % energiasta, loput hiilihydraatteja
+  const mt=target?(()=>{const p=1.6*(c.w||70),f=target*0.3/9,cc=Math.max(0,(target-p*4-f*9)/4);return{p,c:cc,f}})():null;
+  const names={p:'Proteiini',c:'Hiilarit',f:'Rasva'},cols={p:'var(--p)',c:'var(--c)',f:'var(--f)'};
+  $('macros').innerHTML=(target?'':'<p class="msg">Täytä profiili Tavoite-välilehdellä, niin saat päivän kaloritavoitteen.</p>')+
+    Object.keys(tot).map(k=>`<div class="mrow"><span>${names[k]}</span><div class="bar"><i style="width:${mt?Math.min(100,tot[k]/mt[k]*100):0}%;background:${cols[k]}"></i></div><span>${fmt(tot[k])}${mt?' / '+fmt(mt[k]):''} g</span></div>`).join('');
+  $('meals').innerHTML=items.length?MEALS.map(m=>{
+    const its=items.map((it,i)=>({...it,i})).filter(it=>it.meal===m);
+    if(!its.length)return '';
+    return `<div class="meal"><h3><span>${m}</span><span>${fmt(its.reduce((s,i)=>s+kcalOf(i),0))} kcal</span></h3>`+
+      its.map(it=>`<div class="item"><div class="n">${esc(it.name)}<small>${fmt(it.g)} g · ${fmt(it.kcal)} kcal/100 g</small></div><span class="k">${fmt(kcalOf(it))}</span><button class="x" data-del="${it.i}" aria-label="Poista ${esc(it.name)}">×</button></div>`).join('')+'</div>';
+  }).join(''):'<p class="empty" style="margin-top:18px">Ei vielä kirjauksia tälle päivälle.</p>';
+}
+$('meals').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  S.days[day].splice(+b.dataset.del,1);saveDay(day);renderDay();
+});
+$('prev').onclick=()=>{const d=parseYmd(day);d.setDate(d.getDate()-1);day=ymd(d);renderDay()};
+$('next').onclick=()=>{const d=parseYmd(day);d.setDate(d.getDate()+1);if(ymd(d)<=ymd(new Date())){day=ymd(d);renderDay()}};
+
+/* ---------- lisäys ---------- */
+$('fMeal').innerHTML=MEALS.map(m=>`<option>${m}</option>`).join('');
+function defaultMeal(){const h=new Date().getHours();return h<10?'Aamiainen':h<14?'Lounas':h<18?'Päivällinen':'Iltapala'}
+let cur=null;
+function openForm(prod,title){
+  cur=prod;
+  $('form').hidden=false;$('fTitle').textContent=title||'Tuote';
+  $('fName').value=prod.name||'';$('fKcal').value=prod.kcal??'';
+  $('fP').value=prod.p??'';$('fC').value=prod.c??'';$('fF').value=prod.f??'';
+  $('fG').value=prod.serving||prod.lastG||100;$('fMeal').value=defaultMeal();
+  calcLine();$('form').scrollIntoView({behavior:'smooth',block:'start'});
+  (prod.kcal==null?$('fName'):$('fG')).focus({preventScroll:true});
+}
+function calcLine(){
+  const k=num($('fKcal').value)*num($('fG').value)/100;
+  $('fCalc').textContent=$('fKcal').value?`= ${fmt(k)} kcal`:'';
+}
+['fKcal','fG'].forEach(i=>$(i).addEventListener('input',calcLine));
+$('cancelBtn').onclick=()=>{$('form').hidden=true;cur=null};
+$('addBtn').onclick=()=>{
+  const name=$('fName').value.trim(),kcal=num($('fKcal').value),g=num($('fG').value);
+  if(!name||!$('fKcal').value||!g){msg('Anna vähintään nimi, kcal / 100 g ja määrä.');return}
+  const it={name,kcal,p:num($('fP').value),c:num($('fC').value),f:num($('fF').value),g,meal:$('fMeal').value,at:Date.now()};
+  if(cur?.code)it.code=cur.code;
+  (S.days[day]=S.days[day]||[]).push(it);saveDay(day);
+  if(!cur?.common){
+    const code=cur?.code||('oma-'+name.toLowerCase().replace(/[^a-z0-9åäö]+/g,'-'));
+    const pr={code,name,kcal,p:it.p,c:it.c,f:it.f,lastG:g};
+    S.products[code]=pr;put('p-'+code,pr);
+  }
+  $('form').hidden=true;cur=null;$('code').value='';$('lookupMsg').innerHTML='';
+  msg(`Lisätty: ${name}, ${fmt(kcalOf(it))} kcal`,true);
+  renderDay();location.hash='paiva';
+};
+function msg(t,ok){$('lookupMsg').innerHTML=`<div class="msg${ok?' ok':''}">${esc(t)}</div>`}
+
+/* haku */
+function renderResults(){
+  const q=$('q').value.trim().toLowerCase();
+  const own=Object.values(S.products);
+  const all=[...own.map(p=>({...p,own:true})),...COMMON];
+  const hits=(q?all.filter(p=>p.name.toLowerCase().includes(q)):all).slice(0,40);
+  $('results').innerHTML=hits.length?hits.map((p,i)=>`<button class="pick" data-i="${i}"><span>${esc(p.name)}<br><small>${p.own?'Omat tuotteet':'Yleiset ruoat (suuntaa-antava)'}</small></span><b>${fmt(p.kcal)}<small> kcal/100 g</small></b></button>`).join(''):'<p class="hint">Ei osumia. Syötä tuote käsin tai skannaa viivakoodi.</p>';
+  $('results').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openForm(hits[+b.dataset.i],hits[+b.dataset.i].own?'Omat tuotteet':'Yleinen ruoka')};
+}
+$('q').addEventListener('input',renderResults);
+$('newBtn').onclick=()=>openForm({},'Uusi tuote');
+
+/* viivakoodi: tuotehaku */
+async function lookup(code){
+  code=String(code).replace(/\D/g,'');
+  if(code.length<6){msg('Viivakoodi näyttää liian lyhyeltä.');return}
+  $('code').value=code;
+  if(S.products[code]){msg('Löytyi omista tuotteistasi.',true);openForm(S.products[code],'Viivakoodi '+code);return}
+  msg('Haetaan Open Food Factsista…');
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),7000);
+    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_fi,brands,nutriments,serving_quantity`,{signal:ctl.signal});
+    clearTimeout(t);
+    const j=await r.json();
+    if(j.status===1&&j.product){
+      const p=j.product,n=p.nutriments||{};
+      let kcal=n['energy-kcal_100g'];if(kcal==null&&n['energy-kj_100g']!=null)kcal=n['energy-kj_100g']/4.184;
+      const name=[p.product_name_fi||p.product_name,p.brands?.split(',')[0]].filter(Boolean).join(', ');
+      msg('Löytyi Open Food Factsista. Tarkista arvot.',true);
+      openForm({code,name,kcal:kcal!=null?Math.round(kcal):null,p:n.proteins_100g,c:n.carbohydrates_100g,f:n.fat_100g,serving:num(p.serving_quantity)||null},'Viivakoodi '+code);
+      return;
+    }
+    $('lookupMsg').innerHTML=`<div class="msg">Tuotetta ${esc(code)} ei löytynyt Open Food Factsista. Syötä ravintoarvot pakkauksesta, niin sovellus muistaa tuotteen ensi kerralla.</div>`;
+  }catch(e){
+    $('lookupMsg').innerHTML=`<div class="msg">Tuotetta ${esc(code)} ei ole vielä omissa tuotteissasi, eikä tämä näkymä saa yhteyttä Open Food Factsiin. Syötä ravintoarvot pakkauksesta${sampleOk?' tai lue ne kuvasta':''}, niin tuote tunnistetaan jatkossa. <a href="https://world.openfoodfacts.org/product/${esc(code)}" target="_blank" rel="noopener">Katso tuote Open Food Factsissa</a></div>`;
+  }
+  openForm({code},'Viivakoodi '+code);
+}
+$('codeBtn').onclick=()=>lookup($('code').value);
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')lookup($('code').value)});
+
+/* viivakoodi: kuvasta tai livekamerasta */
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(!inFrame&&navigator.mediaDevices?.getUserMedia)$('scanHint').textContent='Kamera avautuu ja lukee viivakoodin automaattisesti.';
+let stream=null,scanning=false;
+async function decodeBlob(file){
+  if('BarcodeDetector' in window){
+    try{const bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      const bmp=await createImageBitmap(file);const r=await bd.detect(bmp);if(r[0])return r[0].rawValue}catch(e){}
+  }
+  if(!window.ZXing)throw new Error('lib');
+  const url=URL.createObjectURL(file);
+  try{
+    const hints=new Map();hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    const reader=new ZXing.BrowserMultiFormatReader(hints);
+    const res=await reader.decodeFromImageUrl(url);return res.getText();
+  }finally{URL.revokeObjectURL(url)}
+}
+$('photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  msg('Luetaan viivakoodia kuvasta…');
+  try{const code=await decodeBlob(f);lookup(code)}
+  catch(err){msg('Viivakoodia ei tunnistettu. Ota kuva lähempää ja suoraan edestä, tai kirjoita numero kenttään.')}
+});
+async function startLive(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  }catch(e){$('photo').click();return}
+  const v=$('vid');v.srcObject=stream;await v.play();$('live').hidden=false;scanning=true;
+  const bd='BarcodeDetector' in window?new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']}):null;
+  if(!bd){
+    if(!window.ZXing){stopLive();$('photo').click();return}
+    new ZXing.BrowserMultiFormatReader().decodeOnceFromStream(stream,v).then(r=>{if(scanning){stopLive();lookup(r.getText())}}).catch(()=>{});
+    return;
+  }
+  const tick=async()=>{
+    if(!scanning)return;
+    try{const r=await bd.detect(v);if(r[0]){stopLive();lookup(r[0].rawValue);return}}catch(e){}
+    setTimeout(tick,250);
+  };tick();
+}
+function stopLive(){scanning=false;stream?.getTracks().forEach(t=>t.stop());stream=null;$('live').hidden=true}
+$('stopCam').onclick=stopLive;
+$('scanBtn').onclick=()=>{if(inFrame||!navigator.mediaDevices?.getUserMedia)$('photo').click();else startLive()};
+
+/* Claude: ravintoarvot kuvasta ja annosarvio */
+let sample=null,sampleOk=false;
+function parseJson(t){const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
+async function initSample(){
+  if(!window.claude?.use)return;
+  try{sample=await claude.use('sample')}catch(e){}
+  if(!sample)return;
+  sampleOk=true;$('aiText').hidden=false;
+  try{const l=await sample.limits();if(l?.images)$('aiLabel').hidden=false}catch(e){}
+}
+$('labelBtn').onclick=()=>$('labelPhoto').click();
+$('labelPhoto').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!sample)return;
+  const b=$('labelBtn');b.disabled=true;b.textContent='Luetaan pakkausta…';
+  try{
+    const r=await sample('Kuvassa on elintarvikepakkaus tai sen ravintoarvotaulukko. Lue arvot 100 grammaa (tai 100 ml) kohden. Vastaa VAIN JSON-oliona: {"name":"tuotteen nimi suomeksi jos näkyy, muuten tyhjä","kcal":luku,"p":proteiini_g,"c":hiilihydraatit_g,"f":rasva_g}. Jos energia on vain kJ:na, jaa 4,184:llä. Jos jokin arvo ei näy, käytä null.',{images:[f],modelTier:'quick'});
+    const j=parseJson(r.text);if(!j)throw 0;
+    if(j.name&&!$('fName').value)$('fName').value=j.name;
+    if(j.kcal!=null)$('fKcal').value=Math.round(j.kcal);
+    if(j.p!=null)$('fP').value=j.p;if(j.c!=null)$('fC').value=j.c;if(j.f!=null)$('fF').value=j.f;
+    calcLine();msg('Ravintoarvot luettu kuvasta. Tarkista ne ennen lisäämistä.',true);
+  }catch(err){msg(err?.code==='rate_limited'?'Liian monta pyyntöä, yritä hetken päästä.':'Ravintoarvoja ei saatu luettua. Syötä ne käsin.')}
+  b.disabled=false;b.textContent='Lue ravintoarvot pakkauksen kuvasta';
+});
+$('aiBtn').onclick=async()=>{
+  const q=$('aiQ').value.trim();if(!q||!sample)return;
+  const b=$('aiBtn');b.disabled=true;b.textContent='Arvioidaan…';
+  try{
+    const r=await sample(`Arvioi tämän annoksen kokonaismäärä grammoina ja ravintoarvot 100 g kohden suomalaisten tyypillisten annoskokojen ja Fineli-tyyppisten arvojen perusteella. Annos: "${q.replace(/"/g,"'")}". Vastaa VAIN JSON-oliona: {"name":"lyhyt nimi","g":grammat,"kcal":kcal_per_100g,"p":proteiini_per_100g,"c":hiilihydraatit_per_100g,"f":rasva_per_100g}`,{modelTier:'quick'});
+    const j=parseJson(r.text);if(!j)throw 0;
+    openForm({name:j.name||q,kcal:Math.round(num(j.kcal)),p:num(j.p),c:num(j.c),f:num(j.f),serving:Math.round(num(j.g))||100},'Clauden arvio');
+    msg('Arvio valmis. Tarkista ja korjaa tarvittaessa.',true);
+  }catch(err){msg(err?.code==='rate_limited'?'Liian monta pyyntöä, yritä hetken päästä.':'Arviota ei saatu. Kokeile muotoilla toisin.')}
+  b.disabled=false;b.textContent='Arvioi';
+};
+
+/* ---------- paino ---------- */
+$('wDate').value=ymd(new Date());
+$('wAdd').onclick=()=>{
+  const kg=num($('wKg').value),d=$('wDate').value||ymd(new Date());
+  if(kg<20||kg>400){$('wKg').focus();return}
+  S.weights[d]=Math.round(kg*10)/10;put('w-'+d,{date:d,kg:S.weights[d]});
+  $('wKg').value='';renderWeight();renderDay();renderProfile();
+};
+function renderWeight(){
+  const ks=Object.keys(S.weights).sort(),ws=ks.map(k=>({d:k,kg:S.weights[k]}));
+  const last=ws.at(-1),first=ws[0];
+  const wk=ws.filter(w=>parseYmd(w.d)>=new Date(Date.now()-7*864e5));
+  const chg7=last&&wk.length>1?last.kg-wk[0].kg:null;
+  $('wKpi').innerHTML=last?`<div><b>${fmt(last.kg,1)}</b><span>viimeisin kg</span></div><div><b>${chg7==null?'–':(chg7>0?'+':'')+fmt(chg7,1)}</b><span>muutos 7 pv</span></div><div><b>${(last.kg-first.kg>0?'+':'')+fmt(last.kg-first.kg,1)}</b><span>muutos alusta</span></div>`:'<p class="empty" style="width:100%">Kirjaa ensimmäinen punnitus.</p>';
+  $('wList').innerHTML=ws.slice().reverse().map(w=>`<div class="item"><div class="n">${parseYmd(w.d).toLocaleDateString('fi-FI')}</div><span class="k">${fmt(w.kg,1)} kg</span><button class="x" data-wd="${w.d}" aria-label="Poista punnitus ${w.d}">×</button></div>`).join('');
+  drawChart();
+}
+$('wList').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;delete S.weights[b.dataset.wd];drop('w-'+b.dataset.wd);renderWeight();renderDay();renderProfile()});
+function drawChart(){
+  const svg=$('chart'),W=svg.clientWidth||320,H=220;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const ws=Object.keys(S.weights).sort().map(k=>({t:parseYmd(k).getTime(),kg:S.weights[k],d:k}));
+  if(ws.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Käyrä piirtyy kahden punnituksen jälkeen</text>`;return}
+  const L=40,R=12,T=14,B=28;
+  let lo=Math.min(...ws.map(w=>w.kg)),hi=Math.max(...ws.map(w=>w.kg));if(hi-lo<2){const m=(hi+lo)/2;lo=m-1;hi=m+1}
+  lo=Math.floor(lo);hi=Math.ceil(hi);
+  const t0=ws[0].t,t1=ws.at(-1).t||t0+1;
+  const x=t=>L+(W-L-R)*(t-t0)/((t1-t0)||1),y=kg=>T+(H-T-B)*(1-(kg-lo)/(hi-lo));
+  const step=Math.max(1,Math.ceil((hi-lo)/4));let g='';
+  for(let v=lo;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`;
+  const dl=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
+  g+=`<text x="${L}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${dl(t0)}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${dl(t1)}</text>`;
+  const pts=ws.map(w=>`${x(w.t).toFixed(1)},${y(w.kg).toFixed(1)}`).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="var(--redd)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=ws.map(w=>`<circle cx="${x(w.t)}" cy="${y(w.kg)}" r="4" fill="var(--redd)"><title>${w.d}: ${w.kg} kg</title></circle>`).join('');
+  const l=ws.at(-1);g+=`<text x="${Math.min(x(l.t),W-R-4)}" y="${y(l.kg)-10}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${fmt(l.kg,1)} kg</text>`;
+  svg.innerHTML=g;
+}
+const chartRO=new ResizeObserver(drawChart);chartRO.observe($('chart'));
+
+/* ---------- profiili ---------- */
+function renderProfile(){
+  const p=S.profile;
+  $('pSex').value=p.sex||'m';$('pAge').value=p.age||'';$('pH').value=p.height||'';
+  $('pW').value=latestWeight()||p.weight||'';$('pAct').value=p.act||'1.375';$('pGoal').value=p.goal??'-500';$('pManual').value=p.manual||'';
+  showTarget();
+}
+function showTarget(){
+  const c=calc();
+  if(!c){$('pTarget').textContent='–';$('pSteps').innerHTML='<p class="hint">Täytä ikä, pituus ja paino.</p>';return}
+  $('pTarget').textContent=fmt(c.target);
+  const rows=[['Perusaineenvaihdunta (BMR)',fmt(c.bmr)+' kcal'],['× aktiivisuus '+String(c.act).replace('.',','),fmt(c.tdee)+' kcal'],['Tavoitteen muutos',(c.adj>0?'+':'')+fmt(c.adj)+' kcal']];
+  if(c.floored)rows.push(['Nostettu turvalliseen minimiin',fmt(c.target)+' kcal']);
+  if(c.manual)rows.push(['Oma tavoite käytössä',fmt(c.target)+' kcal']);
+  $('pSteps').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+function readProfile(){
+  return {sex:$('pSex').value,age:num($('pAge').value),height:num($('pH').value),weight:num($('pW').value),act:$('pAct').value,goal:$('pGoal').value,manual:num($('pManual').value)||''};
+}
+['pSex','pAge','pH','pW','pAct','pGoal','pManual'].forEach(i=>$(i).addEventListener('input',()=>{
+  const keep=S.profile;S.profile=readProfile();
+  const hasW=Object.keys(S.weights).length;const w=S.weights;if(i==='pW'&&hasW)S.weights={};
+  showTarget();S.profile=keep;S.weights=w;
+}));
+$('pSave').onclick=()=>{
+  S.profile=readProfile();put('profile',S.profile);
+  const w=num($('pW').value),t=ymd(new Date());
+  if(w&&w!==latestWeight()){S.weights[t]=Math.round(w*10)/10;put('w-'+t,{date:t,kg:S.weights[t]});renderWeight()}
+  showTarget();renderDay();
+  const b=$('pSave');b.textContent='Tallennettu';setTimeout(()=>b.textContent='Tallenna profiili',1500);
+};
+
+/* ---------- reititys ---------- */
+const TABS=['paiva','lisaa','paino','profiili'];
+function route(){
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'paiva';
+  TABS.forEach(x=>$(x).classList.toggle('on',x===t));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  $('dayHead').hidden=t!=='paiva';
+  if(t!=='lisaa')stopLive();
+  if(t==='paino')drawChart();
+  if(t==='lisaa')renderResults();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
+addEventListener('hashchange',route);
+
+function renderAll(){renderDay();renderWeight();renderProfile();renderResults()}
+renderAll();route();
+if(!S.profile.age&&!location.hash)location.hash='profiili';
+initCloud();initSample();
+}
+</script>
+</body>
+</html>
