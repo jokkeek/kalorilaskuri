@@ -62,6 +62,22 @@ Repo: https://github.com/jokkeek/kalorilaskuri
   - Kameranäkymään lisättiin Taskulamppu-painike. Jos selain ei anna ohjata taskulamppua, sovellus neuvoo käyttämään ohjauskeskuksen taskulamppua.
   - Lisää-sivulla "Syötä uusi tuote käsin" on nyt hakukentän alla ennen listaa. Kun haetaan, listan lopussa on "Lisää 'haku' itse" -painike, ja jos osumia ei ole, painike näkyy heti.
   - Tavoite-sivu jaettiin avattaviin osioihin: Tiedot, Tavoite (tavoitepaino, aktiivisuus, tahti, aika-arviot, oma kcal), Ateriarytmi, Tietojen varmuuskopio ja Päivitykset. Jokaisen osion otsikon alla on lyhyt yhteenveto.
+- **Tavoitetyypit, proteiini ja vyötärö** (versio 2026-12-18.9):
+  - Sivujen nimet vaihdettiin: Päivä → Päiväkirja ja Tavoite → Profiili.
+  - Profiilin Tavoite-osiossa valitaan tavoitetyyppi:
+
+    | Tyyppi | Kalorit | Proteiini | Rasva |
+    |---|---|---|---|
+    | Laihdutus | −250 / −500 / −750 | 2,0 g/kg | 30 % |
+    | Kehonmuokkaus | −250 | 2,2 g/kg | 25 % |
+    | Ylläpito | ±0 | 1,6 g/kg | 30 % |
+    | Lihaskasvu | +250 / +400 | 2,0 g/kg | 25 % |
+    | Painonnousu | +300 / +500 | 1,6 g/kg | 30 % |
+
+    Hiilihydraatit ovat loput kaloreista. Vanhat asetukset muunnetaan automaattisesti: miinus on laihdutus, nolla ylläpito ja plus painonnousu.
+  - Proteiinia voi säätää itse 0,1 g/kg:n askelin (0,8–3,5 g/kg), ja automaattisen arvon voi palauttaa. Jos BMI on yli 30, proteiini lasketaan tavoitepainon mukaan, tai jos tavoitepainoa ei ole, painon mukaan, joka vastaa BMI:tä 27.
+  - Aika-arvion selitys riippuu suunnasta: laihdutuksessa kulutus pienenee, nousussa kasvaa. Lihaskasvussa kerrotaan lisäksi, että osa painonnoususta on lihasta. Kehonmuokkauksessa aika-arviota ei näytetä, vaan tilalla on vinkki seurata vyötäröä ja voimatasoja. Jos tavoitepaino ja tavoitetyyppi ovat ristiriidassa, sovellus huomauttaa siitä.
+  - Paino-sivulla voi kirjata vyötärönympäryksen (40–200 cm) painon kanssa tai yksinään. Listassa näkyvät molemmat, ja yläosassa näkyy viimeisin vyötärö ja muutos alusta.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
