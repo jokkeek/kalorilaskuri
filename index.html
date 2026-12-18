@@ -4,35 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kalorilaskuri</title>
-<meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella sekä arvion, kuinka monessa viikossa tavoitepaino saavutetaan eri tahdeilla. Ulkoasussa on tomaatinpunainen yläosa, iso rengasmittari päivän kaloreista ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
+<meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella sekä arvion, kuinka monessa viikossa tavoitepaino saavutetaan eri tahdeilla. Ulkoasu on vaalea ja seesteinen: valkoinen pohja, minttuinen rengasmittari päivän kaloreista, pastellisävyiset makropalkit ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#17121c);--ink:light-dark(#22172c,#f4eef7);--mut:light-dark(#6d6275,#b3a8bb);
---red:#ef3e36;--redd:light-dark(#ef3e36,#b8241e);--plum:light-dark(#2b1d3a,#2b1d3a);--lime:#c6f432;
---card:light-dark(#f6f2f7,#231b2b);--line:light-dark(#e6dfe9,#3a2f44);--p:#3f8efc;--c:#f5a623;--f:#b052e0}
+--bg:light-dark(#ffffff,#141917);--ink:light-dark(#2b2f2d,#e9efeb);--mut:light-dark(#8a908c,#97a19b);
+--card:light-dark(#f4f7f5,#1d2421);--line:light-dark(#e6ebe8,#2c3531);
+--redd:light-dark(#3d9a66,#5cc48a);--acc:light-dark(#3d9a66,#5cc48a);--soft:light-dark(#e6f4ec,#1f3328);
+--ring:#7cc49a;--track:light-dark(#eef3f0,#26302b);--warn:#f0b45a;
+--lime:var(--acc);--plum:var(--bg);
+--p:#7fb3e6;--c:#f2c46d;--f:#ee9e94}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{line-height:1.1;margin:0}
 h2{font-size:22px;margin:22px 0 10px}
 button,input,select{font:inherit;font-size:16px}
-button{min-height:44px;border:0;border-radius:12px;padding:0 16px;cursor:pointer;background:var(--plum);color:#fff;font-weight:500}
-button.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-button.lime{background:var(--lime);color:#22172c;font-weight:700}
+button{min-height:44px;border:0;border-radius:14px;padding:0 16px;cursor:pointer;background:var(--soft);color:var(--acc);font-weight:500}
+button.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button.lime{background:var(--acc);color:light-dark(#fff,#0f1a14);font-weight:600}
 button.x{background:none;color:var(--mut);min-width:44px;padding:0;font-size:20px}
 button:disabled{opacity:.5}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px}
 input,select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--redd);color:#fff;padding:14px 0 26px}
+header{background:var(--bg);color:var(--ink);padding:14px 0 22px;border-bottom:1px solid var(--line)}
 header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{font-size:20px;font-weight:800}
 .sync{font-size:13px;opacity:.9}
 .datebar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
-.datebar button{background:rgba(255,255,255,.18);min-width:44px;padding:0}
+.datebar button{background:var(--card);color:var(--ink);min-width:44px;padding:0}
 .datebar b{min-width:150px;text-align:center;font-weight:500}
 .hero{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:10px}
 .ring{width:min(64vw,250px);aspect-ratio:1;position:relative}
@@ -41,15 +44,15 @@ header h1{font-size:20px;font-weight:800}
 .ring .big{font-size:clamp(38px,11vw,52px);font-weight:800;line-height:1}
 .ring .sm{font-size:14px;opacity:.9}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-top:14px;text-align:center}
-.stats div{background:rgba(0,0,0,.16);border-radius:12px;padding:8px 4px}
-.stats b{display:block;font-size:20px}.stats span{font-size:13px;opacity:.9}
+.stats div{background:var(--card);border-radius:14px;padding:8px 4px}
+.stats b{display:block;font-size:20px}.stats span{font-size:13px;color:var(--mut)}
 .macros{display:grid;gap:8px;margin-top:16px}
 .mrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5em;gap:8px;align-items:center;font-size:14px}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
 .mc{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
 .mc summary{list-style:none;cursor:pointer}.mc summary::-webkit-details-marker{display:none}
 .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.mn{font-weight:700;font-size:17px}.mk{color:var(--mut);font-size:15px}.mk b{color:var(--ink);font-size:17px}.mk.over b{color:#d98200}
+.mn{font-weight:700;font-size:17px}.mk{color:var(--mut);font-size:15px}.mk b{color:var(--ink);font-size:17px}.mk.over b{color:#c98a2a}
 .mc .ad{display:block;color:var(--mut);font-size:13px;margin-top:4px}
 .mc .mbody{margin-top:10px;display:grid;gap:8px}
 .mc.skipped{display:flex;justify-content:space-between;align-items:center;opacity:.6}.mc.skipped .mh{margin:0;flex-direction:column;gap:0}
@@ -69,26 +72,26 @@ button.sm{min-height:40px;font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .scan{display:grid;gap:10px;margin-top:16px}
-.scan .main{min-height:64px;font-size:18px;background:var(--redd)}
+.scan .main{min-height:60px;font-size:18px;background:var(--acc);color:light-dark(#fff,#0f1a14)}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
-.msg{padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f12);margin:10px 0;font-size:15px}
-.msg.ok{background:light-dark(#e7f9c7,#26330f)}
+.msg{padding:10px 12px;border-radius:12px;background:light-dark(#fdf5e6,#332a17);margin:10px 0;font-size:15px}
+.msg.ok{background:var(--soft)}
 .list{}
 .res{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
 .res .pick{border:0;flex:1}
 .star{background:none;color:var(--mut);min-width:40px;padding:0;font-size:22px}
 .star.on{color:#f5a623}
-.qadd{min-width:44px;padding:0;font-size:22px;background:var(--lime);color:#22172c;font-weight:700}
-#cart{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));margin-top:16px;background:var(--plum);color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:4}
+.qadd{min-width:44px;padding:0;font-size:22px;background:var(--soft);color:var(--acc);font-weight:700;border-radius:50%}
+#cart{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));margin-top:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 8px 28px rgba(40,70,55,.14);z-index:4}
 #cart summary{display:flex;justify-content:space-between;align-items:center;min-height:40px;cursor:pointer;list-style:none;font-weight:500}
 #cart summary::-webkit-details-marker{display:none}
-#cart .open{font-size:13px;color:var(--lime)}#cart .open::before{content:'Näytä ▸'}#cart details[open] .open::before{content:'Piilota ▾'}
+#cart .open{font-size:13px;color:var(--acc)}#cart .open::before{content:'Näytä ▸'}#cart details[open] .open::before{content:'Piilota ▾'}
 #cartList{max-height:40vh;overflow:auto}
-.ci{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.15)}
-.ci small{display:block;color:#cfc4d9;font-size:13px}
-.ci input,.ci select{min-height:40px;background:#fff;color:#22172c}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 44px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ci small{display:block;color:var(--mut);font-size:13px}
+.ci input,.ci select{min-height:40px}
 .ci select{grid-column:1/3}
-.ci .x{color:#cfc4d9}
+.ci .x{color:var(--mut)}
 .grp{font-size:13px;color:var(--mut);margin:14px 0 2px;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:400}
@@ -98,10 +101,10 @@ button.sm{min-height:40px;font-size:15px}
 .kpi b{display:block;font-size:26px;font-weight:800}.kpi span{font-size:13px;color:var(--mut)}
 #chart{width:100%;height:220px;display:block}
 video{width:100%;border-radius:14px;background:#000;max-height:50vh}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--plum);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{color:#cfc4d9;text-decoration:none;text-align:center;padding:10px 0 12px;font-size:13px;display:grid;justify-items:center;gap:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{color:#a0a6a2;text-decoration:none;text-align:center;padding:10px 0 12px;font-size:13px;display:grid;justify-items:center;gap:2px}
 nav a svg{width:24px;height:24px}
-nav a.on{color:var(--lime)}
+nav a.on{color:var(--acc)}
 section{display:none}section.on{display:block}
 .note{font-size:13px;color:var(--mut);margin:18px 0}
 .tgt{font-size:44px;font-weight:800;color:var(--redd);line-height:1}
@@ -121,7 +124,7 @@ section{display:none}section.on{display:block}
   <div id="dayHead">
    <div class="datebar"><button id="prev" aria-label="Edellinen päivä">‹</button><b id="dlabel">Tänään</b><button id="next" aria-label="Seuraava päivä">›</button></div>
    <div class="hero">
-    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#c6f432" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
+    <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#7cc49a" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
      <div class="mid"><span class="sm" id="leftLbl">jäljellä</span><span class="big" id="left">–</span><span class="sm">kcal</span></div></div>
     <div class="stats"><div><b id="sTarget">–</b><span>tavoite</span></div><div><b id="sEaten">0</b><span>syöty</span></div><div><b id="sWeight">–</b><span>paino kg</span></div></div>
    </div>
@@ -129,7 +132,7 @@ section{display:none}section.on{display:block}
  </div>
 </header>
 
-<div id="updBar" hidden style="background:var(--lime);color:#22172c;padding:10px 16px;gap:10px;align-items:center;justify-content:space-between"><span>Uusi versio on saatavilla.</span><button id="updBtn">Päivitä nyt</button></div>
+<div id="updBar" hidden style="background:var(--soft);color:var(--ink);padding:10px 16px;gap:10px;align-items:center;justify-content:space-between"><span>Uusi versio on saatavilla.</span><button id="updBtn">Päivitä nyt</button></div>
 <main class="wrap">
  <section id="paiva">
   <div class="macros" id="macros"></div>
@@ -382,7 +385,7 @@ function renderDay(){
     $('leftLbl').textContent=left>=0?'jäljellä':'yli tavoitteen';
     const frac=Math.min(eaten/target,1);
     $('arc').style.strokeDashoffset=276.46*(1-frac);
-    $('arc').setAttribute('stroke',left>=0?'#c6f432':'#ffd23f');
+    $('arc').setAttribute('stroke',left>=0?'#7cc49a':'#f0b45a');
   }else{
     $('left').textContent=fmt(eaten);$('leftLbl').textContent='syöty';
     $('arc').style.strokeDashoffset=276.46;
@@ -433,7 +436,7 @@ function renderMeals(items,c,mt){
     if(r.skipped&&!r.has)return `<div class="mc skipped"><div class="mh"><span class="mn">${m}</span><span class="mk">ohitettu tänään</span></div><button class="alt sm" data-unskip="${m}">Palauta</button></div>`;
     const adapted=!r.has&&mt&&Math.abs(r.target.kcal-r.plan.kcal)>r.plan.kcal*0.05+10;
     return `<details class="mc" data-meal="${m}"${openMeals.has(m)?' open':''}><summary><div class="mh"><span class="mn">${m}</span><span class="mk${over?' over':''}"><b>${fmt(e)}</b>${t?' / '+fmt(t):''} kcal</span></div>
-      <div class="bar"><i style="width:${t?Math.min(100,e/t*100):0}%;background:${over?'#ffb020':'var(--redd)'}"></i></div>
+      <div class="bar"><i style="width:${t?Math.min(100,e/t*100):0}%;background:${over?'var(--warn)':'var(--ring)'}"></i></div>
       ${adapted?`<small class="ad">Mukautettu, suunniteltu ${fmt(r.plan.kcal)} kcal</small>`:''}</summary>
       <div class="mbody">
        ${mt?Object.keys(names).map(k=>`<div class="mrow"><span>${names[k]}</span><div class="bar"><i style="width:${r.target[k]?Math.min(100,r.eaten[k]/r.target[k]*100):0}%;background:${cols[k]}"></i></div><span>${fmt(r.eaten[k])} / ${fmt(r.target[k])} g</span></div>`).join(''):''}
@@ -852,7 +855,7 @@ $('bMsg').addEventListener('click',async e=>{
 });
 
 /* ---------- päivitykset ---------- */
-const APP_VERSION='2026-12-18.5';
+const APP_VERSION='2026-12-18.6';
 $('verInfo').textContent='Versio '+APP_VERSION;
 let newVer=null;
 async function checkUpdate(manual){
