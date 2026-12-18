@@ -2,7 +2,10 @@
 <html lang="fi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Kalorilaskuri</title>
 <meta name="claude:search" content="Mobiilikäyttöinen kalorilaskuri ja painopäiväkirja suomeksi. Käyttäjä lukee tuotteen viivakoodin kuvasta tai kirjoittaa sen, lisää ruoat päiväkirjaan grammoina, kirjaa painonsa käyrälle ja saa päivän kaloritavoitteen profiilinsa perusteella sekä arvion, kuinka monessa viikossa tavoitepaino saavutetaan eri tahdeilla. Ulkoasu on vaalea ja seesteinen: valkoinen pohja, minttuinen rengasmittari päivän kaloreista, pastellisävyiset makropalkit ja välilehdet alareunassa, kuin ruokapäiväkirjasovelluksessa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +33,8 @@ button:disabled{opacity:.5}
 input,select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--bg);color:var(--ink);padding:14px 0 22px;border-bottom:1px solid var(--line)}
+header{background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 22px) 0 22px;border-bottom:1px solid var(--line)}
+section{padding-top:env(safe-area-inset-top)}#paiva{padding-top:0}
 header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{font-size:20px;font-weight:800}
 .sync{font-size:13px;opacity:.9}
@@ -52,10 +56,13 @@ header h1{font-size:20px;font-weight:800}
 .mc{background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
 .mc summary{list-style:none;cursor:pointer}.mc summary::-webkit-details-marker{display:none}
 .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.mn{font-weight:700;font-size:17px}.mk{color:var(--mut);font-size:15px}.mk b{color:var(--ink);font-size:17px}.mk.over b{color:#c98a2a}
+.mn{display:block;font-weight:700;font-size:17px}.mk{display:block;color:var(--mut);font-size:14px;margin-top:2px}.mk b{color:var(--ink);font-size:15px;font-weight:600}
+.mc .mh{align-items:center;margin-bottom:10px}
+.plus{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--soft);color:var(--acc);font-size:26px;font-weight:500;line-height:1}.mk.over b{color:#c98a2a}
 .mc .ad{display:block;color:var(--mut);font-size:13px;margin-top:4px}
 .mc .mbody{margin-top:10px;display:grid;gap:8px}
-.mc.skipped{display:flex;justify-content:space-between;align-items:center;opacity:.6}.mc.skipped .mh{margin:0;flex-direction:column;gap:0}
+.mc.skipped{display:flex;justify-content:space-between;align-items:center;opacity:.6}.mc.skipped .mh{margin:0;flex-direction:column;align-items:flex-start;gap:0}
+a{color:var(--acc)}
 button.sm{min-height:40px;font-size:15px}
 .mcfg{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .mcfg.off .nm,.mcfg.off .kc,.mcfg.off .st{opacity:.4}
@@ -139,7 +146,6 @@ section{display:none}section.on{display:block}
   <div id="backupNag"></div>
   <div id="meals"></div>
   <div id="copyBox"></div>
-  <div class="scan"><button class="main" data-go="lisaa">+ Lisää ruoka</button></div>
  </section>
 
  <section id="lisaa">
@@ -435,13 +441,13 @@ function renderMeals(items,c,mt){
     const e=r.eaten.kcal,t=r.target.kcal,over=t&&e>t*1.05;
     if(r.skipped&&!r.has)return `<div class="mc skipped"><div class="mh"><span class="mn">${m}</span><span class="mk">ohitettu tänään</span></div><button class="alt sm" data-unskip="${m}">Palauta</button></div>`;
     const adapted=!r.has&&mt&&Math.abs(r.target.kcal-r.plan.kcal)>r.plan.kcal*0.05+10;
-    return `<details class="mc" data-meal="${m}"${openMeals.has(m)?' open':''}><summary><div class="mh"><span class="mn">${m}</span><span class="mk${over?' over':''}"><b>${fmt(e)}</b>${t?' / '+fmt(t):''} kcal</span></div>
+    return `<details class="mc" data-meal="${m}"${openMeals.has(m)?' open':''}><summary><div class="mh"><div><span class="mn">${m}</span><span class="mk${over?' over':''}"><b>${fmt(e)}</b>${t?' / '+fmt(t):''} kcal</span></div><button class="plus" data-addto="${m}" aria-label="Lisää ruokaa: ${m.toLowerCase()}">+</button></div>
       <div class="bar"><i style="width:${t?Math.min(100,e/t*100):0}%;background:${over?'var(--warn)':'var(--ring)'}"></i></div>
       ${adapted?`<small class="ad">Mukautettu, suunniteltu ${fmt(r.plan.kcal)} kcal</small>`:''}</summary>
       <div class="mbody">
        ${mt?Object.keys(names).map(k=>`<div class="mrow"><span>${names[k]}</span><div class="bar"><i style="width:${r.target[k]?Math.min(100,r.eaten[k]/r.target[k]*100):0}%;background:${cols[k]}"></i></div><span>${fmt(r.eaten[k])} / ${fmt(r.target[k])} g</span></div>`).join(''):''}
        ${its.map(it=>`<div class="item"><div class="n">${esc(it.name)}<small>${fmt(it.g)} g · P ${fmt((it.p||0)*it.g/100)} · H ${fmt((it.c||0)*it.g/100)} · R ${fmt((it.f||0)*it.g/100)} g</small></div><span class="k">${fmt(kcalOf(it))}</span><button class="x" data-del="${it.i}" aria-label="Poista ${esc(it.name)}">×</button></div>`).join('')||'<p class="hint">Ei vielä ruokia.</p>'}
-       <div class="row" style="margin-top:10px"><button class="sm" data-addto="${m}">+ Lisää: ${m.toLowerCase()}</button>${!r.has?`<button class="alt sm" data-skip="${m}" style="flex:0 0 auto">Ohita tänään</button>`:''}</div>
+       ${!r.has?`<div class="row" style="margin-top:6px"><button class="alt sm" data-skip="${m}" style="flex:0 0 auto">Ohita tänään</button></div>`:''}
       </div></details>`;
   }).join('');
   $('meals').innerHTML=(html||'<p class="empty" style="margin-top:18px">Ei aterioita. Ota ateriat käyttöön Tavoite-sivulla.</p>')+`<p class="hint" style="text-align:end"><a href="#profiili" id="toMeals">Muokkaa ateriajakoa</a></p>`;
@@ -449,7 +455,7 @@ function renderMeals(items,c,mt){
 $('meals').addEventListener('toggle',e=>{const d=e.target.closest?.('details[data-meal]');if(d){d.open?openMeals.add(d.dataset.meal):openMeals.delete(d.dataset.meal)}},true);
 $('meals').addEventListener('click',e=>{
   const a=e.target.closest('[data-addto]'),s=e.target.closest('[data-skip]'),u=e.target.closest('[data-unskip]');
-  if(a){addMeal=a.dataset.addto;location.hash='lisaa';msg('Lisätään aterialle: '+addMeal,true);return}
+  if(a){e.preventDefault();addMeal=a.dataset.addto;location.hash='lisaa';msg('Lisätään aterialle: '+addMeal,true);return}
   if(s||u){const m=(s||u).dataset[s?'skip':'unskip'],l=new Set(S.skip[day]||[]);s?l.add(m):l.delete(m);
     if(l.size)S.skip[day]=[...l];else delete S.skip[day];saveDay(day);renderDay();}
   if(e.target.id==='toMeals')setTimeout(()=>$('mealCfg').scrollIntoView({block:'start'}),50);
@@ -855,7 +861,7 @@ $('bMsg').addEventListener('click',async e=>{
 });
 
 /* ---------- päivitykset ---------- */
-const APP_VERSION='2026-12-18.6';
+const APP_VERSION='2026-12-18.7';
 $('verInfo').textContent='Versio '+APP_VERSION;
 let newVer=null;
 async function checkUpdate(manual){

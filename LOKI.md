@@ -52,6 +52,9 @@ Repo: https://github.com/jokkeek/kalorilaskuri
   - Tavoitteet mukautuvat: kun ateriaan on kirjattu ruokaa, se lasketaan syödyksi. Jäljellä olevat kalorit ja makrot jaetaan syömättömille aterioille niiden osuuksien suhteessa.
   - Päivä-sivulla jokainen ateria on oma korttinsa (syöty / tavoite kcal ja edistymispalkki). Avattuna kortti näyttää makrot aterian tavoitetta vasten, ruoat makroineen, painikkeen ruoan lisäämiseen juuri sille aterialle sekä Ohita tänään -valinnan.
 - **Ulkoasu** (versio 2026-12-18.6): Joel vertasi kuutta värivaihtoehtoa ja valitsi C:n "Valkoinen ja minttu". Taustana on valkoinen pohja, ja yläosa ja alapalkki ovat valkoisia ohuen rajaviivan kanssa. Rengasmittari on minttua (#7cc49a) ja pääväri vihreä (#3d9a66). Makropalkit ovat pastellisävyisiä: sininen, keltainen ja korallinpunainen. Painikkeet ovat vaalean mintun sävyisiä, ja kori on valkoinen kortti. Tumma tila on toteutettu samoilla sävyillä.
+- **Yläreuna ja ateriakortit** (versio 2026-12-18.7):
+  - iPhonen aloitusnäyttösovelluksessa yläreuna näytti sumealta, koska iOS sumentaa tilarivin alla olevan alueen. Sivu käyttää nyt koko näytön alaa (viewport-fit=cover), ja otsikko on siirretty tilarivin ja sumean alueen alapuolelle.
+  - Päivä-sivun alareunan Lisää ruoka -painike poistettiin. Jokaisen ateriakortin oikeassa reunassa on nyt +-painike, joka avaa Lisää-sivun valmiiksi kyseiselle aterialle. Kortin muusta kohdasta painaminen avaa ruoat ja makrot kuten ennenkin. Kalorit näkyvät pienemmällä fontilla aterian nimen alla.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
