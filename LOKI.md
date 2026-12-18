@@ -39,7 +39,9 @@ Repo: https://github.com/jokkeek/kalorilaskuri
 - Paino-sivun käyrään lisättiin tavoiteviiva, ja sivu näyttää, montako kiloa tavoitteeseen on jäljellä.
 - Muutos vietiin `main`-haaraan (commit 95864be).
 
+## 18.12.2026
+- Joel testasi kameraskannauksen puhelimella GitHub Pages -versiossa: toimii.
+
 ## Avoimet asiat
-- Kameraskannausta ja Open Food Facts -hakua ei ole vielä testattu oikealla puhelimella.
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
 - GitHub Pages -versiossa tietoja ei voi varmuuskopioida eikä synkronoida laitteiden välillä.
