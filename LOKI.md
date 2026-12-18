@@ -41,6 +41,9 @@ Repo: https://github.com/jokkeek/kalorilaskuri
 
 ## 18.12.2026
 - Joel testasi kameraskannauksen puhelimella GitHub Pages -versiossa: toimii.
+- **Varmuuskopio**: Tavoite-sivulla on kortti, jolla tiedot viedään JSON-tiedostoksi (puhelimessa jakovalikon kautta, koneella lataus) ja palautetaan tiedostosta. Tuonti näyttää ensin sisällön ja korvaa tiedot vasta vahvistuksen jälkeen. Päivä-sivu muistuttaa, jos varmuuskopiota ei ole tai edellinen on yli viikon vanha.
+- **Nopeampi kirjaaminen**: Lisää-sivun lista näyttää ensin suosikit (tähti), sitten viimeksi käytetyt ja lopuksi yleiset ruoat. +-painike lisää tuotteen samalla määrällä kuin viimeksi, ateria valitaan kellonajan mukaan.
+- **Kopiointi**: Päivä-sivulla voi kopioida edellisen päivän yksittäisen aterian tai koko päivän. Kopioinnin voi kumota 15 sekunnin ajan.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.

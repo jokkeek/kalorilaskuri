@@ -59,7 +59,15 @@ header h1{font-size:20px;font-weight:800}
 .hint{font-size:13px;color:var(--mut);margin:6px 0 0}
 .msg{padding:10px 12px;border-radius:10px;background:light-dark(#fff3d6,#3a2f12);margin:10px 0;font-size:15px}
 .msg.ok{background:light-dark(#e7f9c7,#26330f)}
-.list{max-height:320px;overflow:auto}
+.list{}
+.res{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.res .pick{border:0;flex:1}
+.star{background:none;color:var(--mut);min-width:40px;padding:0;font-size:22px}
+.star.on{color:#f5a623}
+.qadd{min-width:44px;padding:0;font-size:22px;background:var(--lime);color:#22172c;font-weight:700}
+.grp{font-size:13px;color:var(--mut);margin:14px 0 2px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:400}
 .pick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:8px 4px;font-weight:400}
 .pick small{color:var(--mut)}
 .kpi{display:flex;gap:10px;flex-wrap:wrap}.kpi div{flex:1 1 100px;background:var(--card);border-radius:14px;padding:12px}
@@ -100,7 +108,9 @@ section{display:none}section.on{display:block}
 <main class="wrap">
  <section id="paiva">
   <div class="macros" id="macros"></div>
+  <div id="backupNag"></div>
   <div id="meals"></div>
+  <div id="copyBox"></div>
   <div class="scan"><button class="main" data-go="lisaa">+ Lisää ruoka</button></div>
  </section>
 
@@ -133,8 +143,9 @@ section{display:none}section.on{display:block}
    <div class="row" style="margin-top:12px"><button class="lime" id="addBtn">Lisää päiväkirjaan</button><button class="alt" id="cancelBtn" style="flex:0 0 auto">Peru</button></div>
   </div>
 
-  <h2>Hae ruokaa</h2>
-  <input id="q" placeholder="Hae omista ja yleisistä ruoista" aria-label="Hae ruokaa">
+  <h2>Ruoat</h2>
+  <input id="q" placeholder="Hae suosikeista, viimeisimmistä ja yleisistä ruoista" aria-label="Hae ruokaa">
+  <p class="hint">Napauta + lisätäksesi saman määrän kuin viimeksi. Tähdellä merkityt suosikit pysyvät listan kärjessä.</p>
   <div class="list" id="results"></div>
   <div class="row" style="margin-top:10px"><button class="alt" id="newBtn">Syötä uusi tuote käsin</button></div>
   <div class="card" id="aiText" hidden>
@@ -193,6 +204,13 @@ section{display:none}section.on{display:block}
   <label for="pManual">Oma tavoite (kcal), jos haluat ohittaa laskelman</label>
   <input id="pManual" type="number" inputmode="numeric" placeholder="tyhjä = laskettu">
   <button class="lime" id="pSave" style="width:100%;margin-top:16px">Tallenna profiili</button>
+  <div class="card" id="backup">
+   <h3>Tietojen varmuuskopio</h3>
+   <p class="hint" id="bInfo"></p>
+   <div class="row" style="margin-top:10px"><button id="bExport">Vie varmuuskopio</button><button class="alt" id="bImportBtn">Tuo varmuuskopio</button></div>
+   <input type="file" id="bFile" accept="application/json,.json" hidden>
+   <div id="bMsg"></div>
+  </div>
   <p class="note">Laskelma käyttää Mifflin–St Jeor -kaavaa (perusaineenvaihdunta) kerrottuna aktiivisuuskertoimella. Noin 7 700 kcal vastaa kiloa kehon painoa. Arvio on suuntaa-antava, ei lääketieteellinen neuvo.</p>
  </section>
 </main>
@@ -230,10 +248,11 @@ const COMMON=[
 ].map(([name,kcal,p,c,f])=>({name,kcal,p,c,f,common:true}));
 
 /* ---------- tila ja tallennus ---------- */
-let S={profile:{},days:{},weights:{},products:{}};
+let S={profile:{},days:{},weights:{},products:{},favs:[]};
 let db=null,col=null,mode='local';
 const LS='kalorilaskuri.v1';
 try{const raw=localStorage.getItem(LS);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+if(!Array.isArray(S.favs))S.favs=[];
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const setSync=t=>$('sync').textContent=t;
 async function put(id,data){
@@ -257,10 +276,11 @@ async function initCloud(){
     db=d;col=db.collection('data/users/'+id);
     const snap=await col.get();
     clearTimeout(timer);
-    const fresh={profile:{},days:{},weights:{},products:{}};
+    const fresh={profile:{},days:{},weights:{},products:{},favs:[]};
     for(const doc of snap.docs){
       const v=doc.data(),k=doc.id;
       if(k==='profile')fresh.profile={...v};
+      else if(k==='favs')fresh.favs=[...(v.keys||[])];
       else if(k.startsWith('day-'))fresh.days[v.date]=[...(v.items||[])];
       else if(k.startsWith('w-'))fresh.weights[v.date]=v.kg;
       else if(k.startsWith('p-'))fresh.products[v.code]={...v};
@@ -274,6 +294,7 @@ async function initCloud(){
       for(const d in S.days)await saveDay(d);
       for(const d in S.weights)await put('w-'+d,{date:d,kg:S.weights[d]});
       for(const c in S.products)await put('p-'+c,S.products[c]);
+      if(S.favs.length)await put('favs',{keys:S.favs});
     }else S=fresh;
     saveLocal();
     setSync('Tallennettu tilillesi');
@@ -335,6 +356,32 @@ function renderDay(){
     return `<div class="meal"><h3><span>${m}</span><span>${fmt(its.reduce((s,i)=>s+kcalOf(i),0))} kcal</span></h3>`+
       its.map(it=>`<div class="item"><div class="n">${esc(it.name)}<small>${fmt(it.g)} g · ${fmt(it.kcal)} kcal/100 g</small></div><span class="k">${fmt(kcalOf(it))}</span><button class="x" data-del="${it.i}" aria-label="Poista ${esc(it.name)}">×</button></div>`).join('')+'</div>';
   }).join(''):'<p class="empty" style="margin-top:18px">Ei vielä kirjauksia tälle päivälle.</p>';
+  renderCopy();renderNag();
+}
+let undoCopy=null;
+function prevDay(){const d=parseYmd(day);d.setDate(d.getDate()-1);return ymd(d)}
+function renderCopy(){
+  const src=S.days[prevDay()]||[];
+  if(undoCopy&&undoCopy.day===day){$('copyBox').innerHTML=`<div class="msg ok">Kopioitu ${undoCopy.n} kirjausta. <button class="alt" id="undoBtn" style="min-height:36px;margin-left:6px">Kumoa</button></div>`;return}
+  if(!src.length){$('copyBox').innerHTML='';return}
+  const ms=MEALS.filter(m=>src.some(i=>i.meal===m));
+  $('copyBox').innerHTML=`<p class="grp" style="margin-top:20px">Kopioi edellisestä päivästä</p><div class="chips">${ms.map(m=>`<button data-copy="${m}">${m} · ${fmt(src.filter(i=>i.meal===m).reduce((s,i)=>s+kcalOf(i),0))} kcal</button>`).join('')}<button data-copy="*">Koko päivä · ${fmt(src.reduce((s,i)=>s+kcalOf(i),0))} kcal</button></div>`;
+}
+$('copyBox').addEventListener('click',e=>{
+  if(e.target.closest('#undoBtn')){const a=S.days[undoCopy.day]||[];a.splice(a.length-undoCopy.n,undoCopy.n);saveDay(undoCopy.day);undoCopy=null;renderDay();return}
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const m=b.dataset.copy,src=(S.days[prevDay()]||[]).filter(i=>m==='*'||i.meal===m);
+  const now=Date.now();
+  (S.days[day]=S.days[day]||[]).push(...src.map((i,n)=>({...i,at:now+n})));
+  saveDay(day);undoCopy={day,n:src.length};renderDay();renderResults();
+  setTimeout(()=>{if(undoCopy&&undoCopy.day===day){undoCopy=null;renderCopy()}},15000);
+});
+const BK='kalorilaskuri.backup';
+function lastBackup(){try{return localStorage.getItem(BK)}catch(e){return null}}
+function renderNag(){
+  const has=Object.keys(S.days).length>2;
+  const lb=lastBackup(),old=!lb||(Date.now()-parseYmd(lb).getTime())>7*864e5;
+  $('backupNag').innerHTML=mode!=='cloud'&&has&&old?`<div class="msg">${lb?'Edellisestä varmuuskopiosta on yli viikko.':'Tietosi ovat vain tässä selaimessa.'} <a href="#profiili">Tee varmuuskopio</a></div>`:'';
 }
 $('meals').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;
@@ -375,19 +422,49 @@ $('addBtn').onclick=()=>{
   }
   $('form').hidden=true;cur=null;$('code').value='';$('lookupMsg').innerHTML='';
   msg(`Lisätty: ${name}, ${fmt(kcalOf(it))} kcal`,true);
-  renderDay();location.hash='paiva';
+  renderDay();renderResults();location.hash='paiva';
 };
 function msg(t,ok){$('lookupMsg').innerHTML=`<div class="msg${ok?' ok':''}">${esc(t)}</div>`}
 
 /* haku */
+const keyOf=p=>p.code?'c:'+p.code:'n:'+p.name.toLowerCase();
+function recents(){
+  const m=new Map();
+  for(const d of Object.keys(S.days).sort()){
+    for(const it of S.days[d]){
+      const k=keyOf(it),o=m.get(k);
+      m.set(k,{name:it.name,kcal:it.kcal,p:it.p,c:it.c,f:it.f,code:it.code,lastG:it.g,meal:it.meal,last:d+String(it.at||0).padStart(15,'0'),count:(o?.count||0)+1});
+    }
+  }
+  return m;
+}
+let shown=[];
 function renderResults(){
   const q=$('q').value.trim().toLowerCase();
-  const own=Object.values(S.products);
-  const all=[...own.map(p=>({...p,own:true})),...COMMON];
-  const hits=(q?all.filter(p=>p.name.toLowerCase().includes(q)):all).slice(0,40);
-  $('results').innerHTML=hits.length?hits.map((p,i)=>`<button class="pick" data-i="${i}"><span>${esc(p.name)}<br><small>${p.own?'Omat tuotteet':'Yleiset ruoat (suuntaa-antava)'}</small></span><b>${fmt(p.kcal)}<small> kcal/100 g</small></b></button>`).join(''):'<p class="hint">Ei osumia. Syötä tuote käsin tai skannaa viivakoodi.</p>';
-  $('results').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openForm(hits[+b.dataset.i],hits[+b.dataset.i].own?'Omat tuotteet':'Yleinen ruoka')};
+  const rec=recents(),seen=new Set(),groups=[];
+  const pool=new Map();
+  for(const p of COMMON)pool.set(keyOf(p),{...p,src:'Yleinen ruoka'});
+  for(const p of Object.values(S.products))pool.set(keyOf(p),{...p,own:true,src:'Omat tuotteet'});
+  for(const [k,p] of rec)pool.set(k,{...(pool.get(k)||{}),...p,src:pool.get(k)?.src||'Omat tuotteet'});
+  const take=(title,list)=>{const l=list.filter(p=>p&&!seen.has(keyOf(p))&&(!q||p.name.toLowerCase().includes(q)));l.forEach(p=>seen.add(keyOf(p)));if(l.length)groups.push([title,l])};
+  take('Suosikit',S.favs.map(k=>pool.get(k)));
+  take('Viimeksi käytetyt',[...rec.values()].sort((a,b)=>b.last.localeCompare(a.last)).slice(0,q?100:12).map(p=>pool.get(keyOf(p))));
+  take(q?'Muut osumat':'Yleiset ruoat (suuntaa-antavat arvot)',[...pool.values()].sort((a,b)=>a.name.localeCompare(b.name,'fi')).slice(0,q?60:40));
+  shown=groups.flatMap(g=>g[1]);
+  let i=0;
+  $('results').innerHTML=groups.length?groups.map(([t,l])=>`<p class="grp">${t}</p>`+l.map(p=>{const n=i++,fav=S.favs.includes(keyOf(p));
+    return `<div class="res"><button class="star${fav?' on':''}" data-fav="${n}" aria-label="${fav?'Poista suosikeista':'Lisää suosikkeihin'}" aria-pressed="${fav}">${fav?'★':'☆'}</button><button class="pick" data-i="${n}"><span>${esc(p.name)}<br><small>${p.lastG?fmt(p.lastG)+' g viimeksi · ':''}${fmt(p.kcal)} kcal/100 g</small></span>${p.lastG?`<b>${fmt(p.kcal*p.lastG/100)}<small> kcal</small></b>`:''}</button>${p.lastG?`<button class="qadd" data-q="${n}" aria-label="Lisää ${esc(p.name)} ${fmt(p.lastG)} g">+</button>`:''}</div>`}).join('')).join(''):'<p class="hint">Ei osumia. Syötä tuote käsin tai skannaa viivakoodi.</p>';
 }
+$('results').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]'),o=e.target.closest('[data-i]'),a=e.target.closest('[data-q]');
+  if(f){const k=keyOf(shown[+f.dataset.fav]);S.favs=S.favs.includes(k)?S.favs.filter(x=>x!==k):[...S.favs,k];put('favs',{keys:S.favs});renderResults();return}
+  if(o){const p=shown[+o.dataset.i];openForm(p,p.src||'Tuote');return}
+  if(a){const p=shown[+a.dataset.q];
+    const it={name:p.name,kcal:p.kcal,p:p.p||0,c:p.c||0,f:p.f||0,g:p.lastG,meal:defaultMeal(),at:Date.now()};if(p.code)it.code=p.code;
+    (S.days[day]=S.days[day]||[]).push(it);saveDay(day);renderDay();renderResults();
+    msg(`Lisätty: ${p.name} ${fmt(p.lastG)} g (${it.meal}), ${fmt(kcalOf(it))} kcal`,true);
+    $('lookupMsg').scrollIntoView({behavior:'smooth',block:'nearest'});}
+});
 $('q').addEventListener('input',renderResults);
 $('newBtn').onclick=()=>openForm({},'Uusi tuote');
 
@@ -601,6 +678,47 @@ $('pSave').onclick=()=>{
   const b=$('pSave');b.textContent='Tallennettu';setTimeout(()=>b.textContent='Tallenna profiili',1500);
 };
 
+/* ---------- varmuuskopio ---------- */
+function renderBackupInfo(){
+  const lb=lastBackup(),n=Object.keys(S.days).length,w=Object.keys(S.weights).length;
+  $('bInfo').textContent=`Tallennettuna ${n} päivän kirjaukset, ${w} punnitusta ja ${Object.keys(S.products).length} omaa tuotetta. `+(mode==='cloud'?'Tiedot ovat tallessa Claude-tililläsi.':'Tiedot ovat vain tämän puhelimen selaimessa. '+(lb?'Viimeisin varmuuskopio '+parseYmd(lb).toLocaleDateString('fi-FI')+'.':'Varmuuskopiota ei ole vielä tehty.'));
+}
+$('bExport').onclick=async()=>{
+  const data=JSON.stringify({app:'kalorilaskuri',version:1,exported:new Date().toISOString(),data:S},null,1);
+  const name='kalorilaskuri-'+ymd(new Date())+'.json';
+  const file=new File([data],name,{type:'application/json'});
+  let ok=false;
+  try{if(navigator.canShare?.({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[file],title:name});ok=true}}catch(e){if(e.name==='AbortError')return}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  try{localStorage.setItem(BK,ymd(new Date()))}catch(e){}
+  $('bMsg').innerHTML=`<div class="msg ok">Varmuuskopio ${esc(name)} tehty. Tallenna se esimerkiksi pilvikansioon tai lähetä itsellesi.</div>`;
+  renderBackupInfo();renderNag();
+};
+let pending=null;
+$('bImportBtn').onclick=()=>$('bFile').click();
+$('bFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text()),d=j.data||j;
+    if(j.app&&j.app!=='kalorilaskuri')throw 0;
+    if(typeof d!=='object'||!d.days||!d.weights)throw 0;
+    pending={profile:d.profile||{},days:d.days||{},weights:d.weights||{},products:d.products||{},favs:Array.isArray(d.favs)?d.favs:[]};
+    $('bMsg').innerHTML=`<div class="msg">Tiedostossa on ${Object.keys(pending.days).length} päivän kirjaukset ja ${Object.keys(pending.weights).length} punnitusta${j.exported?' (tehty '+esc(new Date(j.exported).toLocaleDateString('fi-FI'))+')':''}. Tuonti korvaa nykyiset tiedot.<div class="row" style="margin-top:8px"><button class="lime" id="bDo">Korvaa tiedot</button><button class="alt" id="bNo">Peru</button></div></div>`;
+  }catch(err){pending=null;$('bMsg').innerHTML='<div class="msg">Tiedosto ei ole kalorilaskurin varmuuskopio.</div>'}
+});
+$('bMsg').addEventListener('click',async e=>{
+  if(e.target.closest('#bNo')){pending=null;$('bMsg').innerHTML='';return}
+  if(!e.target.closest('#bDo')||!pending)return;
+  S=pending;pending=null;saveLocal();
+  if(mode==='cloud'){
+    await put('profile',S.profile);await put('favs',{keys:S.favs});
+    for(const d in S.days)await saveDay(d);
+    for(const d in S.weights)await put('w-'+d,{date:d,kg:S.weights[d]});
+    for(const c in S.products)await put('p-'+c,S.products[c]);
+  }
+  renderAll();$('bMsg').innerHTML='<div class="msg ok">Varmuuskopio palautettu.</div>';
+});
+
 /* ---------- reititys ---------- */
 const TABS=['paiva','lisaa','paino','profiili'];
 function route(){
@@ -611,12 +729,13 @@ function route(){
   if(t!=='lisaa')stopLive();
   if(t==='paino')drawChart();
   if(t==='lisaa')renderResults();
+  if(t==='profiili')renderBackupInfo();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
 addEventListener('hashchange',route);
 
-function renderAll(){renderDay();renderWeight();renderProfile();renderResults()}
+function renderAll(){renderDay();renderWeight();renderProfile();renderResults();renderBackupInfo()}
 renderAll();route();
 if(!S.profile.age&&!location.hash)location.hash='profiili';
 initCloud();initSample();
