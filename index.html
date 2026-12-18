@@ -105,6 +105,7 @@ section{display:none}section.on{display:block}
  </div>
 </header>
 
+<div id="updBar" hidden style="background:var(--lime);color:#22172c;padding:10px 16px;gap:10px;align-items:center;justify-content:space-between"><span>Uusi versio on saatavilla.</span><button id="updBtn">Päivitä nyt</button></div>
 <main class="wrap">
  <section id="paiva">
   <div class="macros" id="macros"></div>
@@ -211,6 +212,8 @@ section{display:none}section.on{display:block}
    <input type="file" id="bFile" accept="application/json,.json" hidden>
    <div id="bMsg"></div>
   </div>
+  <div class="row" style="margin:18px 0 0"><button class="alt" id="chkBtn">Tarkista päivitykset</button></div>
+  <p class="hint" id="verInfo"></p>
   <p class="note">Laskelma käyttää Mifflin–St Jeor -kaavaa (perusaineenvaihdunta) kerrottuna aktiivisuuskertoimella. Noin 7 700 kcal vastaa kiloa kehon painoa. Arvio on suuntaa-antava, ei lääketieteellinen neuvo.</p>
  </section>
 </main>
@@ -718,6 +721,24 @@ $('bMsg').addEventListener('click',async e=>{
   }
   renderAll();$('bMsg').innerHTML='<div class="msg ok">Varmuuskopio palautettu.</div>';
 });
+
+/* ---------- päivitykset ---------- */
+const APP_VERSION='2026-12-18.3';
+$('verInfo').textContent='Versio '+APP_VERSION;
+let newVer=null;
+async function checkUpdate(manual){
+  if(inFrame)return;
+  try{
+    const r=await fetch(location.pathname+'?tarkistus='+Date.now(),{cache:'no-store'});
+    const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
+    if(m&&m[1]!==APP_VERSION){newVer=m[1];$('updBar').hidden=false;$('updBar').style.display='flex'}
+    else if(manual)$('verInfo').textContent='Versio '+APP_VERSION+' on uusin.';
+  }catch(e){if(manual)$('verInfo').textContent='Päivityksiä ei voitu tarkistaa (ei verkkoyhteyttä?).'}
+}
+$('updBtn').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newVer||Date.now())+location.hash);
+$('chkBtn').onclick=()=>checkUpdate(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+checkUpdate();
 
 /* ---------- reititys ---------- */
 const TABS=['paiva','lisaa','paino','profiili'];

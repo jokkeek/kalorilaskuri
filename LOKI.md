@@ -44,6 +44,7 @@ Repo: https://github.com/jokkeek/kalorilaskuri
 - **Varmuuskopio**: Tavoite-sivulla on kortti, jolla tiedot viedään JSON-tiedostoksi (puhelimessa jakovalikon kautta, koneella lataus) ja palautetaan tiedostosta. Tuonti näyttää ensin sisällön ja korvaa tiedot vasta vahvistuksen jälkeen. Päivä-sivu muistuttaa, jos varmuuskopiota ei ole tai edellinen on yli viikon vanha.
 - **Nopeampi kirjaaminen**: Lisää-sivun lista näyttää ensin suosikit (tähti), sitten viimeksi käytetyt ja lopuksi yleiset ruoat. +-painike lisää tuotteen samalla määrällä kuin viimeksi, ateria valitaan kellonajan mukaan.
 - **Kopiointi**: Päivä-sivulla voi kopioida edellisen päivän yksittäisen aterian tai koko päivän. Kopioinnin voi kumota 15 sekunnin ajan.
+- **Päivitykset**: aloitusnäytön kuvakkeesta avattua sovellusta ei voi päivittää iPhonella vetämällä. Sovellus tarkistaa nyt itse, onko uusi versio saatavilla, aina kun se avataan tai tuodaan esiin, ja näyttää silloin Päivitä nyt -palkin. Tavoite-sivulla on Tarkista päivitykset -painike ja versionumero. GitHub Pages pitää sivua välimuistissa noin 10 minuuttia, joten uusi versio näkyy viimeistään sen jälkeen.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
