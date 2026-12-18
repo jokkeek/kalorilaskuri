@@ -20,7 +20,7 @@
 --p:#7fb3e6;--c:#f2c46d;--f:#ee9e94}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 h1,h2,h3{line-height:1.1;margin:0}
 h2{font-size:22px;margin:22px 0 10px}
 button,input,select{font:inherit;font-size:16px}
@@ -33,14 +33,15 @@ button:disabled{opacity:.5}
 input,select{min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
-header{background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 22px) 0 22px;border-bottom:1px solid var(--line)}
-section{padding-top:env(safe-area-inset-top)}#paiva{padding-top:0}
+header{background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 38px) 0 22px;border-bottom:1px solid var(--line)}
+section{padding-top:calc(env(safe-area-inset-top) + 16px)}#paiva{padding-top:0}
 header .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{font-size:20px;font-weight:800}
 .sync{font-size:13px;opacity:.9}
 .datebar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
 .datebar button{background:var(--card);color:var(--ink);min-width:44px;padding:0}
-.datebar b{min-width:150px;text-align:center;font-weight:500}
+.datebar .dl{min-width:150px;background:none;color:var(--ink);font-weight:500;font-size:17px}
+.datebar .dl::after{content:' ▾';font-size:12px;color:var(--mut)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:10px}
 .ring{width:min(64vw,250px);aspect-ratio:1;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -114,13 +115,33 @@ nav a svg{width:24px;height:24px}
 nav a.on{color:var(--acc)}
 section{display:none}section.on{display:block}
 .note{font-size:13px;color:var(--mut);margin:18px 0}
+.sec{background:var(--card);border-radius:16px;margin:10px 0;padding:0 16px}
+.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:60px;font-weight:700;font-size:17px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px 12px;flex:none}
+.sec[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.sec>summary small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:2px}
+.sec[open]{padding-bottom:16px}
+.err{color:#c0392b;font-size:14px;margin:8px 0 0}.err:empty{display:none}
+input[aria-invalid=true]{border-color:#e07a6e;background:light-dark(#fdf1ef,#2d1b19)}
+#cal{position:fixed;inset:0;z-index:20;background:rgba(20,30,25,.35);display:grid;place-items:center;padding:16px}
+#cal[hidden]{display:none}
+.calbox{background:var(--bg);border-radius:20px;padding:16px;width:min(100%,380px);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.calh button{min-width:44px;padding:0}.calh b{font-size:17px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.calg span{font-size:12px;color:var(--mut);padding:4px 0}
+.calg button{min-height:42px;padding:0;background:none;color:var(--ink);border-radius:12px;position:relative;font-weight:400}
+.calg button.has::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ring)}
+.calg button.today{box-shadow:inset 0 0 0 1.5px var(--ring)}
+.calg button.sel{background:var(--acc);color:#fff}.calg button.sel::after{background:#fff}
+.calg button:disabled{opacity:.3}
 .tgt{font-size:44px;font-weight:800;color:var(--redd);line-height:1}
 .steps{display:grid;gap:6px;margin-top:10px}
 .plan{display:grid;gap:6px;margin-top:10px}
 .plan button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 12px;height:auto;font-weight:400}
 .plan button.on{border-color:var(--redd)}
 .plan b{font-size:18px}.plan small{color:var(--mut);font-size:13px}.plan .r{text-align:end}
-.steps div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.steps div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}.steps b{text-align:end;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .5s}}
 </style>
 </head>
@@ -129,7 +150,7 @@ section{display:none}section.on{display:block}
  <div class="wrap">
   <div class="top"><h1>Kalorilaskuri</h1><span class="sync" id="sync">Ladataan…</span></div>
   <div id="dayHead">
-   <div class="datebar"><button id="prev" aria-label="Edellinen päivä">‹</button><b id="dlabel">Tänään</b><button id="next" aria-label="Seuraava päivä">›</button></div>
+   <div class="datebar"><button id="prev" aria-label="Edellinen päivä">‹</button><button id="dlabel" class="dl" aria-label="Avaa kalenteri">Tänään</button><button id="next" aria-label="Seuraava päivä">›</button></div>
    <div class="hero">
     <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--track)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#7cc49a" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg>
      <div class="mid"><span class="sm" id="leftLbl">jäljellä</span><span class="big" id="left">–</span><span class="sm">kcal</span></div></div>
@@ -140,6 +161,11 @@ section{display:none}section.on{display:block}
 </header>
 
 <div id="updBar" hidden style="background:var(--soft);color:var(--ink);padding:10px 16px;gap:10px;align-items:center;justify-content:space-between"><span>Uusi versio on saatavilla.</span><button id="updBtn">Päivitä nyt</button></div>
+<div id="cal" hidden><div class="calbox" role="dialog" aria-label="Kalenteri">
+ <div class="calh"><button class="alt" id="cPrev" aria-label="Edellinen kuukausi">‹</button><b id="cTitle"></b><button class="alt" id="cNext" aria-label="Seuraava kuukausi">›</button></div>
+ <div class="calg" id="cGrid"></div>
+ <div class="row" style="margin-top:12px"><button class="alt" id="cToday">Tänään</button><button id="cClose">Sulje</button></div>
+</div></div>
 <main class="wrap">
  <section id="paiva">
   <div class="macros" id="macros"></div>
@@ -153,7 +179,7 @@ section{display:none}section.on{display:block}
   <div class="scan">
    <button class="main" id="scanBtn">Skannaa viivakoodi</button>
    <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-   <div id="live" hidden><video id="vid" playsinline muted></video><button class="alt" id="stopCam" style="width:100%;margin-top:8px">Sulje kamera</button></div>
+   <div id="live" hidden><video id="vid" playsinline muted></video><div class="row" style="margin-top:8px"><button class="alt" id="torchBtn">Taskulamppu</button><button class="alt" id="stopCam">Sulje kamera</button></div></div>
    <div class="row"><input id="code" inputmode="numeric" placeholder="tai kirjoita viivakoodi" aria-label="Viivakoodi"><button class="alt" id="codeBtn" style="flex:0 0 auto">Hae</button></div>
    <p class="hint" id="scanHint">Ota kuva viivakoodista, sovellus lukee numeron kuvasta.</p>
   </div>
@@ -180,8 +206,8 @@ section{display:none}section.on{display:block}
   <h2>Ruoat</h2>
   <input id="q" placeholder="Hae suosikeista, viimeisimmistä ja yleisistä ruoista" aria-label="Hae ruokaa">
   <p class="hint">Napauta + lisätäksesi koriin saman määrän kuin viimeksi. Tähdellä merkityt suosikit pysyvät listan kärjessä.</p>
+  <button class="alt" id="newBtn" style="width:100%;margin-top:10px">+ Syötä uusi tuote käsin</button>
   <div class="list" id="results"></div>
-  <div class="row" style="margin-top:10px"><button class="alt" id="newBtn">Syötä uusi tuote käsin</button></div>
   <div class="card" id="aiText" hidden>
    <h3>Arvioi annos tekstistä</h3>
    <p class="hint">Kirjoita esim. "lautasellinen makaronilaatikkoa ja lasi maitoa". Claude arvioi kalorit.</p>
@@ -202,7 +228,7 @@ section{display:none}section.on{display:block}
   <div class="kpi" id="wKpi"></div>
   <div class="card">
    <div class="grid2">
-    <div><label for="wKg">Paino (kg)</label><input id="wKg" type="number" inputmode="decimal" step="0.1"></div>
+    <div><label for="wKg">Paino (kg)</label><input id="wKg" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
     <div><label for="wDate">Päivä</label><input id="wDate" type="date"></div>
    </div>
    <button class="lime" id="wAdd" style="width:100%;margin-top:12px">Tallenna paino</button>
@@ -217,51 +243,58 @@ section{display:none}section.on{display:block}
    <div class="tgt" id="pTarget">–</div><div>kcal päivässä</div>
    <div class="steps" id="pSteps"></div>
   </div>
-  <div class="grid2">
-   <div><label for="pSex">Sukupuoli</label><select id="pSex"><option value="m">Mies</option><option value="f">Nainen</option></select></div>
-   <div><label for="pAge">Ikä</label><input id="pAge" type="number" inputmode="numeric"></div>
-   <div><label for="pH">Pituus (cm)</label><input id="pH" type="number" inputmode="numeric"></div>
-   <div><label for="pW">Paino (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
-  </div>
-  <label for="pTW">Tavoitepaino (kg)</label>
-  <input id="pTW" type="number" inputmode="decimal" step="0.1" placeholder="esim. 78">
-  <label for="pAct">Aktiivisuus</label>
-  <select id="pAct">
-   <option value="1.2">Vähän liikkuva (istumatyö, ei liikuntaa)</option>
-   <option value="1.375">Kevyesti aktiivinen (liikuntaa 1–3 krt/vko)</option>
-   <option value="1.55">Kohtalaisen aktiivinen (3–5 krt/vko)</option>
-   <option value="1.725">Erittäin aktiivinen (6–7 krt/vko)</option>
-   <option value="1.9">Huippuaktiivinen (raskas työ + treeni)</option>
-  </select>
-  <label for="pGoal">Tavoite</label>
-  <select id="pGoal">
-   <option value="-750">Laihdutus nopeasti (noin −0,75 kg/vko)</option>
-   <option value="-500">Laihdutus (noin −0,5 kg/vko)</option>
-   <option value="-250">Laihdutus maltillisesti (noin −0,25 kg/vko)</option>
-   <option value="0">Painon ylläpito</option>
-   <option value="250">Painonnousu maltillisesti (noin +0,25 kg/vko)</option>
-   <option value="500">Painonnousu (noin +0,5 kg/vko)</option>
-  </select>
-  <div class="card" id="pPlan" hidden></div>
-  <label for="pManual">Oma tavoite (kcal), jos haluat ohittaa laskelman</label>
-  <input id="pManual" type="number" inputmode="numeric" placeholder="tyhjä = laskettu">
-  <button class="lime" id="pSave" style="width:100%;margin-top:16px">Tallenna profiili</button>
-  <div class="card" id="mealCfg">
-   <h3>Ateriarytmi</h3>
+  <details class="sec" id="secInfo"><summary><span>Tiedot<small id="sumInfo"></small></span></summary>
+   <div class="grid2">
+    <div><label for="pSex">Sukupuoli</label><select id="pSex"><option value="m">Mies</option><option value="f">Nainen</option></select></div>
+    <div><label for="pAge">Ikä (v)</label><input id="pAge" type="number" inputmode="numeric" min="13" max="100"></div>
+    <div><label for="pH">Pituus (cm)</label><input id="pH" type="number" inputmode="numeric" min="120" max="230"></div>
+    <div><label for="pW">Paino (kg)</label><input id="pW" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
+   </div>
+   <p class="err" id="pErr1"></p>
+   <button class="lime saveP" style="width:100%;margin-top:12px">Tallenna</button>
+  </details>
+  <details class="sec" id="secGoal"><summary><span>Tavoite<small id="sumGoal"></small></span></summary>
+   <label for="pTW">Tavoitepaino (kg)</label>
+   <input id="pTW" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="esim. 78">
+   <label for="pAct">Aktiivisuus</label>
+   <select id="pAct">
+    <option value="1.2">Vähän liikkuva (istumatyö, ei liikuntaa)</option>
+    <option value="1.375">Kevyesti aktiivinen (liikuntaa 1–3 krt/vko)</option>
+    <option value="1.55">Kohtalaisen aktiivinen (3–5 krt/vko)</option>
+    <option value="1.725">Erittäin aktiivinen (6–7 krt/vko)</option>
+    <option value="1.9">Huippuaktiivinen (raskas työ + treeni)</option>
+   </select>
+   <label for="pGoal">Tahti</label>
+   <select id="pGoal">
+    <option value="-750">Laihdutus nopeasti (noin −0,75 kg/vko)</option>
+    <option value="-500">Laihdutus (noin −0,5 kg/vko)</option>
+    <option value="-250">Laihdutus maltillisesti (noin −0,25 kg/vko)</option>
+    <option value="0">Painon ylläpito</option>
+    <option value="250">Painonnousu maltillisesti (noin +0,25 kg/vko)</option>
+    <option value="500">Painonnousu (noin +0,5 kg/vko)</option>
+   </select>
+   <div class="card" id="pPlan" hidden></div>
+   <label for="pManual">Oma kcal-tavoite, jos haluat ohittaa laskelman</label>
+   <input id="pManual" type="number" inputmode="numeric" min="1000" max="6000" placeholder="tyhjä = laskettu">
+   <p class="err" id="pErr2"></p>
+   <button class="lime saveP" style="width:100%;margin-top:12px">Tallenna</button>
+  </details>
+  <details class="sec" id="mealCfg"><summary><span>Ateriarytmi<small id="sumMeals"></small></span></summary>
    <p class="hint">Valitse ateriat, joita syöt, ja niiden osuus päivän kaloreista ja makroista. Pois jätetyn aterian osuus jaetaan muille.</p>
    <div id="mcList"></div>
    <p class="hint" id="mcSum"></p>
    <button class="alt sm" id="mcReset" style="margin-top:8px">Palauta oletusjako</button>
-  </div>
-  <div class="card" id="backup">
-   <h3>Tietojen varmuuskopio</h3>
+  </details>
+  <details class="sec" id="backup"><summary><span>Tietojen varmuuskopio<small id="sumBackup"></small></span></summary>
    <p class="hint" id="bInfo"></p>
    <div class="row" style="margin-top:10px"><button id="bExport">Vie varmuuskopio</button><button class="alt" id="bImportBtn">Tuo varmuuskopio</button></div>
    <input type="file" id="bFile" accept="application/json,.json" hidden>
    <div id="bMsg"></div>
-  </div>
-  <div class="row" style="margin:18px 0 0"><button class="alt" id="chkBtn">Tarkista päivitykset</button></div>
-  <p class="hint" id="verInfo"></p>
+  </details>
+  <details class="sec" id="secUpd"><summary><span>Päivitykset<small id="verInfo"></small></span></summary>
+   <button class="alt" id="chkBtn" style="width:100%">Tarkista päivitykset</button>
+   <p class="hint" id="updInfo"></p>
+  </details>
   <p class="note">Laskelma käyttää Mifflin–St Jeor -kaavaa (perusaineenvaihdunta) kerrottuna aktiivisuuskertoimella. Noin 7 700 kcal vastaa kiloa kehon painoa. Arvio on suuntaa-antava, ei lääketieteellinen neuvo.</p>
  </section>
 </main>
@@ -356,16 +389,21 @@ async function initCloud(){
 
 /* ---------- laskenta ---------- */
 const latestWeight=()=>{const ks=Object.keys(S.weights).sort();return ks.length?S.weights[ks.at(-1)]:num(S.profile.weight)||0};
+const LIM={age:[13,100,'Iän','v'],height:[120,230,'Pituuden','cm'],weight:[30,300,'Painon','kg'],tw:[30,300,'Tavoitepainon','kg'],manual:[1000,6000,'Oman kcal-tavoitteen','kcal']};
+const inLim=(k,v)=>v>=LIM[k][0]&&v<=LIM[k][1];
+function profErrors(p){const e={};for(const k in LIM){const v=num(p[k]);if(p[k]!==''&&p[k]!=null&&v&&!inLim(k,v))e[k]=`${LIM[k][2]} pitää olla ${LIM[k][0]}–${LIM[k][1]} ${LIM[k][3]}.`}return e}
 function calc(){
   const p=S.profile,w=latestWeight()||num(p.weight),h=num(p.height),a=num(p.age);
   if(!w||!h||!a)return null;
+  if(!inLim('age',a)||!inLim('height',h)||!inLim('weight',w))return null;
   const bmr=10*w+6.25*h-5*a+(p.sex==='f'?-161:5);
   const act=num(p.act||1.2),tdee=bmr*act,adj=num(p.goal||0);
   const floor=p.sex==='f'?1200:1500;
   let target=Math.round((tdee+adj)/10)*10,floored=false;
   if(target<floor){target=floor;floored=true}
-  if(num(p.manual)>0)target=Math.round(num(p.manual));
-  return {bmr,act,tdee,adj,target,floored,w,manual:num(p.manual)>0};
+  const man=num(p.manual)>0&&inLim('manual',num(p.manual));
+  if(man)target=Math.round(num(p.manual));
+  return {bmr,act,tdee,adj,target,floored,w,manual:man};
 }
 const kcalOf=it=>it.kcal*it.g/100;
 
@@ -458,7 +496,7 @@ $('meals').addEventListener('click',e=>{
   if(a){e.preventDefault();addMeal=a.dataset.addto;location.hash='lisaa';msg('Lisätään aterialle: '+addMeal,true);return}
   if(s||u){const m=(s||u).dataset[s?'skip':'unskip'],l=new Set(S.skip[day]||[]);s?l.add(m):l.delete(m);
     if(l.size)S.skip[day]=[...l];else delete S.skip[day];saveDay(day);renderDay();}
-  if(e.target.id==='toMeals')setTimeout(()=>$('mealCfg').scrollIntoView({block:'start'}),50);
+  if(e.target.id==='toMeals'){$('mealCfg').open=true;setTimeout(()=>$('mealCfg').scrollIntoView({block:'start'}),80)}
 });
 let undoCopy=null;
 function prevDay(){const d=parseYmd(day);d.setDate(d.getDate()-1);return ymd(d)}
@@ -491,6 +529,26 @@ $('meals').addEventListener('click',e=>{
 });
 $('prev').onclick=()=>{const d=parseYmd(day);d.setDate(d.getDate()-1);day=ymd(d);renderDay()};
 $('next').onclick=()=>{const d=parseYmd(day);d.setDate(d.getDate()+1);if(ymd(d)<=ymd(new Date())){day=ymd(d);renderDay()}};
+
+/* ---------- kalenteri ---------- */
+let calM=null;
+const MONTHS=['tammikuu','helmikuu','maaliskuu','huhtikuu','toukokuu','kesäkuu','heinäkuu','elokuu','syyskuu','lokakuu','marraskuu','joulukuu'];
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),today=ymd(new Date());
+  $('cTitle').textContent=MONTHS[m][0].toUpperCase()+MONTHS[m].slice(1)+' '+y;
+  $('cNext').disabled=new Date(y,m+1,1)>new Date();
+  let g=['ma','ti','ke','to','pe','la','su'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=dim;d++){const k=ymd(new Date(y,m,d));
+    g+=`<button data-d="${k}" class="${(S.days[k]||[]).length?'has':''}${k===today?' today':''}${k===day?' sel':''}"${k>today?' disabled':''}>${d}</button>`}
+  $('cGrid').innerHTML=g;
+}
+$('dlabel').onclick=()=>{calM=parseYmd(day);calM.setDate(1);renderCal();$('cal').hidden=false};
+$('cPrev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
+$('cNext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+$('cGrid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;day=b.dataset.d;$('cal').hidden=true;renderDay()});
+$('cToday').onclick=()=>{day=ymd(new Date());$('cal').hidden=true;renderDay()};
+$('cClose').onclick=()=>$('cal').hidden=true;
+$('cal').addEventListener('click',e=>{if(e.target.id==='cal')$('cal').hidden=true});
 
 /* ---------- lisäys ---------- */
 $('fMeal').innerHTML=MEALS.map(m=>`<option>${m}</option>`).join('');
@@ -584,10 +642,12 @@ function renderResults(){
   shown=groups.flatMap(g=>g[1]);
   let i=0;
   $('results').innerHTML=groups.length?groups.map(([t,l])=>`<p class="grp">${t}</p>`+l.map(p=>{const n=i++,fav=S.favs.includes(keyOf(p));
-    return `<div class="res"><button class="star${fav?' on':''}" data-fav="${n}" aria-label="${fav?'Poista suosikeista':'Lisää suosikkeihin'}" aria-pressed="${fav}">${fav?'★':'☆'}</button><button class="pick" data-i="${n}"><span>${esc(p.name)}<br><small>${p.lastG?fmt(p.lastG)+' g viimeksi · ':''}${fmt(p.kcal)} kcal/100 g</small></span>${p.lastG?`<b>${fmt(p.kcal*p.lastG/100)}<small> kcal</small></b>`:''}</button>${p.lastG?`<button class="qadd" data-q="${n}" aria-label="Lisää koriin ${esc(p.name)} ${fmt(p.lastG)} g">+</button>`:''}</div>`}).join('')).join(''):'<p class="hint">Ei osumia. Syötä tuote käsin tai skannaa viivakoodi.</p>';
+    return `<div class="res"><button class="star${fav?' on':''}" data-fav="${n}" aria-label="${fav?'Poista suosikeista':'Lisää suosikkeihin'}" aria-pressed="${fav}">${fav?'★':'☆'}</button><button class="pick" data-i="${n}"><span>${esc(p.name)}<br><small>${p.lastG?fmt(p.lastG)+' g viimeksi · ':''}${fmt(p.kcal)} kcal/100 g</small></span>${p.lastG?`<b>${fmt(p.kcal*p.lastG/100)}<small> kcal</small></b>`:''}</button>${p.lastG?`<button class="qadd" data-q="${n}" aria-label="Lisää koriin ${esc(p.name)} ${fmt(p.lastG)} g">+</button>`:''}</div>`}).join('')).join(''):'';
+  if(q)$('results').insertAdjacentHTML(groups.length?'beforeend':'afterbegin',`<div class="card" style="text-align:center"><p class="hint" style="margin:0 0 10px">${groups.length?'Etkö löytänyt etsimääsi?':'Haulla ei löytynyt ruokia.'}</p><button class="lime" id="newQ" style="width:100%">Lisää "${esc($('q').value.trim())}" itse</button></div>`);
 }
 $('results').addEventListener('click',e=>{
   const f=e.target.closest('[data-fav]'),o=e.target.closest('[data-i]'),a=e.target.closest('[data-q]');
+  if(e.target.closest('#newQ')){openForm({name:$('q').value.trim()},'Uusi tuote');return}
   if(f){const k=keyOf(shown[+f.dataset.fav]);S.favs=S.favs.includes(k)?S.favs.filter(x=>x!==k):[...S.favs,k];put('favs',{keys:S.favs});renderResults();return}
   if(o){const p=shown[+o.dataset.i];openForm(p,p.src||'Tuote');return}
   if(a){const p=shown[+a.dataset.q];
@@ -667,7 +727,14 @@ async function startLive(){
     setTimeout(tick,250);
   };tick();
 }
-function stopLive(){scanning=false;stream?.getTracks().forEach(t=>t.stop());stream=null;$('live').hidden=true}
+let torchOn=false;
+$('torchBtn').onclick=async()=>{
+  const t=stream?.getVideoTracks()[0];if(!t)return;
+  const caps=t.getCapabilities?.()||{};
+  if(!caps.torch){msg('Tämä puhelin tai selain ei anna sovelluksen ohjata taskulamppua. Avaa taskulamppu ohjauskeskuksesta, kamera toimii sen kanssa.');return}
+  try{torchOn=!torchOn;await t.applyConstraints({advanced:[{torch:torchOn}]});$('torchBtn').textContent=torchOn?'Sammuta taskulamppu':'Taskulamppu'}catch(e){torchOn=false;msg('Taskulampun käynnistys epäonnistui.')}
+};
+function stopLive(){torchOn=false;$('torchBtn').textContent='Taskulamppu';scanning=false;stream?.getTracks().forEach(t=>t.stop());stream=null;$('live').hidden=true}
 $('stopCam').onclick=stopLive;
 $('scanBtn').onclick=()=>{if(inFrame||!navigator.mediaDevices?.getUserMedia)$('photo').click();else startLive()};
 
@@ -711,7 +778,8 @@ $('aiBtn').onclick=async()=>{
 $('wDate').value=ymd(new Date());
 $('wAdd').onclick=()=>{
   const kg=num($('wKg').value),d=$('wDate').value||ymd(new Date());
-  if(kg<20||kg>400){$('wKg').focus();return}
+  if(!inLim('weight',kg)){$('wKg').setAttribute('aria-invalid','true');$('wKg').focus();return}
+  $('wKg').setAttribute('aria-invalid','false');
   S.weights[d]=Math.round(kg*10)/10;put('w-'+d,{date:d,kg:S.weights[d]});
   $('wKg').value='';renderWeight();renderDay();renderProfile();
 };
@@ -753,11 +821,12 @@ function renderProfile(){
   const p=S.profile;
   $('pSex').value=p.sex||'m';$('pAge').value=p.age||'';$('pH').value=p.height||'';
   $('pW').value=latestWeight()||p.weight||'';$('pAct').value=p.act||'1.375';$('pGoal').value=p.goal??'-500';$('pManual').value=p.manual||'';$('pTW').value=p.tw||'';
+  if(!p.age)$('secInfo').open=true;
   showTarget();
 }
 function showTarget(){
   const c=calc();
-  if(!c){$('pTarget').textContent='–';$('pSteps').innerHTML='<p class="hint">Täytä ikä, pituus ja paino.</p>';return}
+  if(!c){$('pTarget').textContent='–';$('pSteps').innerHTML='<p class="hint">Täytä Tiedot-osioon ikä, pituus ja paino.</p>';renderMealCfg();return}
   $('pTarget').textContent=fmt(c.target);
   const rows=[['Perusaineenvaihdunta (BMR)',fmt(c.bmr)+' kcal'],['× aktiivisuus '+String(c.act).replace('.',','),fmt(c.tdee)+' kcal'],['Tavoitteen muutos',(c.adj>0?'+':'')+fmt(c.adj)+' kcal']];
   if(c.floored)rows.push(['Nostettu turvalliseen minimiin',fmt(c.target)+' kcal']);
@@ -768,7 +837,7 @@ function showTarget(){
 function kcalFor(c,adj){const floor=S.profile.sex==='f'?1200:1500;return Math.max(floor,Math.round((c.tdee+adj)/10)*10)}
 function showPlan(c){
   const box=$('pPlan'),tw=num(S.profile.tw);
-  if(!c||!tw){box.hidden=true;return}
+  if(!c||!tw||!inLim('tw',tw)){box.hidden=true;return}
   box.hidden=false;
   const diff=tw-c.w,dir=Math.sign(diff);
   if(Math.abs(diff)<0.1){box.innerHTML='<h3>Olet tavoitepainossasi</h3><p class="hint">Valitse tavoitteeksi painon ylläpito.</p>';return}
@@ -798,18 +867,37 @@ function readProfile(){
 ['pSex','pAge','pH','pW','pTW','pAct','pGoal','pManual'].forEach(i=>$(i).addEventListener('input',()=>{
   const keep=S.profile;S.profile=readProfile();
   const hasW=Object.keys(S.weights).length;const w=S.weights;if(i==='pW'&&hasW)S.weights={};
-  showTarget();S.profile=keep;S.weights=w;
+  showErrors(profErrors(S.profile));showTarget();S.profile=keep;S.weights=w;
 }));
-$('pSave').onclick=()=>{
-  S.profile=readProfile();put('profile',S.profile);
+const FIELD={age:'pAge',height:'pH',weight:'pW',tw:'pTW',manual:'pManual'};
+function showErrors(er){
+  for(const k in FIELD)$(FIELD[k]).setAttribute('aria-invalid',er[k]?'true':'false');
+  $('pErr1').textContent=['age','height','weight'].map(k=>er[k]).filter(Boolean).join(' ');
+  $('pErr2').textContent=['tw','manual'].map(k=>er[k]).filter(Boolean).join(' ');
+}
+function renderSums(){
+  const p=S.profile,w=latestWeight()||p.weight;
+  $('sumInfo').textContent=p.age&&p.height?`${p.sex==='f'?'Nainen':'Mies'}, ${p.age} v, ${p.height} cm, ${fmt(w,1)} kg`:'Täytä ensin';
+  const g=$('pGoal').selectedOptions[0]?.textContent.replace(/\s*\(.*\)/,'')||'';
+  $('sumGoal').textContent=[p.tw?fmt(p.tw,1)+' kg':'',num(p.manual)?'oma '+fmt(p.manual)+' kcal':g].filter(Boolean).join(' · ');
+  const on=mealCfg().filter(x=>x.on);$('sumMeals').textContent=on.map(x=>x.n).join(', ')||'Ei aterioita';
+  let lb=null;try{lb=localStorage.getItem('kalorilaskuri.backup')}catch(e){}
+  $('sumBackup').textContent=lb?'Viimeisin '+parseYmd(lb).toLocaleDateString('fi-FI'):'Ei vielä tehty';
+}
+function saveProfile(btn){
+  const np=readProfile(),er=profErrors(np);showErrors(er);
+  if(Object.keys(er).length){btn.textContent='Korjaa virheelliset arvot';setTimeout(()=>btn.textContent='Tallenna',1800);return}
+  S.profile=np;put('profile',S.profile);
   const w=num($('pW').value),t=ymd(new Date());
-  if(w&&w!==latestWeight()){S.weights[t]=Math.round(w*10)/10;put('w-'+t,{date:t,kg:S.weights[t]});renderWeight()}
+  if(w&&inLim('weight',w)&&w!==latestWeight()){S.weights[t]=Math.round(w*10)/10;put('w-'+t,{date:t,kg:S.weights[t]});renderWeight()}
   showTarget();renderDay();renderWeight();
-  const b=$('pSave');b.textContent='Tallennettu';setTimeout(()=>b.textContent='Tallenna profiili',1500);
-};
+  renderSums();btn.textContent='Tallennettu';setTimeout(()=>btn.textContent='Tallenna',1500);
+}
+document.querySelectorAll('.saveP').forEach(b=>b.onclick=()=>saveProfile(b));
 
 /* ---------- ateriarytmi ---------- */
 function renderMealCfg(){
+  if($('sumMeals'))setTimeout(renderSums);
   const cfg=mealCfg(),on=cfg.filter(x=>x.on),W=on.reduce((s,x)=>s+x.w,0),c=calc();
   $('mcList').innerHTML=cfg.map(x=>`<div class="mcfg${x.on?'':' off'}"><input type="checkbox" data-on="${x.n}"${x.on?' checked':''} aria-label="${x.n} käytössä"><span class="nm">${x.n}<span class="kc">${x.on&&c&&W?fmt(c.target*x.w/W)+' kcal':'ei käytössä'}</span></span><div class="st"><button data-d="-5" data-m="${x.n}" aria-label="Pienennä ${x.n}">−</button><span>${x.w} %</span><button data-d="5" data-m="${x.n}" aria-label="Suurenna ${x.n}">+</button></div></div>`).join('');
   $('mcSum').textContent=!on.length?'Valitse vähintään yksi ateria.':W===100?'Yhteensä 100 %.':`Yhteensä ${W} %. Osuudet skaalataan automaattisesti 100 %:iin (kcal-sarake näyttää lopulliset luvut).`;
@@ -861,7 +949,7 @@ $('bMsg').addEventListener('click',async e=>{
 });
 
 /* ---------- päivitykset ---------- */
-const APP_VERSION='2026-12-18.7';
+const APP_VERSION='2026-12-18.8';
 $('verInfo').textContent='Versio '+APP_VERSION;
 let newVer=null;
 async function checkUpdate(manual){
@@ -870,8 +958,8 @@ async function checkUpdate(manual){
     const r=await fetch(location.pathname+'?tarkistus='+Date.now(),{cache:'no-store'});
     const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
     if(m&&m[1]!==APP_VERSION){newVer=m[1];$('updBar').hidden=false;$('updBar').style.display='flex'}
-    else if(manual)$('verInfo').textContent='Versio '+APP_VERSION+' on uusin.';
-  }catch(e){if(manual)$('verInfo').textContent='Päivityksiä ei voitu tarkistaa (ei verkkoyhteyttä?).'}
+    else if(manual)$('updInfo').textContent='Käytössä on uusin versio ('+APP_VERSION+').';
+  }catch(e){if(manual)$('updInfo').textContent='Päivityksiä ei voitu tarkistaa (ei verkkoyhteyttä?).'}
 }
 $('updBtn').onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(newVer||Date.now())+location.hash);
 $('chkBtn').onclick=()=>checkUpdate(true);
@@ -888,7 +976,7 @@ function route(){
   if(t!=='lisaa')stopLive();
   if(t==='paino')drawChart();
   if(t==='lisaa'){renderResults();renderCart()}
-  if(t==='profiili'){renderBackupInfo();renderMealCfg()}
+  if(t==='profiili'){renderBackupInfo();renderMealCfg();renderSums()}
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);

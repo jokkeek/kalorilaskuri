@@ -55,6 +55,13 @@ Repo: https://github.com/jokkeek/kalorilaskuri
 - **Yläreuna ja ateriakortit** (versio 2026-12-18.7):
   - iPhonen aloitusnäyttösovelluksessa yläreuna näytti sumealta, koska iOS sumentaa tilarivin alla olevan alueen. Sivu käyttää nyt koko näytön alaa (viewport-fit=cover), ja otsikko on siirretty tilarivin ja sumean alueen alapuolelle.
   - Päivä-sivun alareunan Lisää ruoka -painike poistettiin. Jokaisen ateriakortin oikeassa reunassa on nyt +-painike, joka avaa Lisää-sivun valmiiksi kyseiselle aterialle. Kortin muusta kohdasta painaminen avaa ruoat ja makrot kuten ennenkin. Kalorit näkyvät pienemmällä fontilla aterian nimen alla.
+- **Korjauskierros** (versio 2026-12-18.8):
+  - Arvojen rajat: ikä 13–100 v, pituus 120–230 cm, paino ja tavoitepaino 30–300 kg, oma kcal-tavoite 1 000–6 000. Virheellinen kenttä näkyy punaisena ja sen alla on selitys. Virheellisiä arvoja ei voi tallentaa, eikä laskelma käytä niitä.
+  - Päivämäärää painamalla avautuu kalenteri. Päivät, joille on kirjauksia, on merkitty pisteellä, ja tulevia päiviä ei voi valita.
+  - Yläreunan tekstit siirrettiin alemmas iPhonen sumeasta alueesta, ja alareunaan lisättiin tilaa, jotta sivun viimeinen sisältö ei jää alapalkin alle.
+  - Kameranäkymään lisättiin Taskulamppu-painike. Jos selain ei anna ohjata taskulamppua, sovellus neuvoo käyttämään ohjauskeskuksen taskulamppua.
+  - Lisää-sivulla "Syötä uusi tuote käsin" on nyt hakukentän alla ennen listaa. Kun haetaan, listan lopussa on "Lisää 'haku' itse" -painike, ja jos osumia ei ole, painike näkyy heti.
+  - Tavoite-sivu jaettiin avattaviin osioihin: Tiedot, Tavoite (tavoitepaino, aktiivisuus, tahti, aika-arviot, oma kcal), Ateriarytmi, Tietojen varmuuskopio ja Päivitykset. Jokaisen osion otsikon alla on lyhyt yhteenveto.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
