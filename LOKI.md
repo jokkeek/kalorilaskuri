@@ -46,6 +46,11 @@ Repo: https://github.com/jokkeek/kalorilaskuri
 - **Kopiointi**: Päivä-sivulla voi kopioida edellisen päivän yksittäisen aterian tai koko päivän. Kopioinnin voi kumota 15 sekunnin ajan.
 - **Päivitykset**: aloitusnäytön kuvakkeesta avattua sovellusta ei voi päivittää iPhonella vetämällä. Sovellus tarkistaa nyt itse, onko uusi versio saatavilla, aina kun se avataan tai tuodaan esiin, ja näyttää silloin Päivitä nyt -palkin. Tavoite-sivulla on Tarkista päivitykset -painike ja versionumero. GitHub Pages pitää sivua välimuistissa noin 10 minuuttia, joten uusi versio näkyy viimeistään sen jälkeen.
 - **Ostoskori**: Lisää-sivulla ruoat (lomakkeelta, skannauksesta tai +-painikkeella) menevät nyt koriin, eikä sivu vaihdu Päivä-sivulle. Kori näkyy alareunassa: ruokien määrä ja kalorit, ja avattuna jokaisen ruoan grammat ja ateria muokattavina sekä poisto. Tallenna-painike siirtää kaikki ruoat valitun päivän kirjauksiin ja palaa Päivä-sivulle. Kori säilyy, vaikka sovellus suljettaisiin välillä. (Versio 2026-12-18.4)
+- **Ateriakohtaiset tavoitteet** (versio 2026-12-18.5):
+  - Tavoite-sivulla on Ateriarytmi-kortti. Jokaisen aterian voi ottaa käyttöön tai poistaa ja säätää sen osuutta 5 %:n askelin. Oletusjako on aamiainen 25, lounas 30, päivällinen 30, iltapala 10 ja välipalat 5 %. Jos osuudet eivät ole yhteensä 100 %, ne skaalataan automaattisesti.
+  - Pois jätetyn tai tänään ohitetun aterian osuus jaetaan muille aterioille samassa suhteessa.
+  - Tavoitteet mukautuvat: kun ateriaan on kirjattu ruokaa, se lasketaan syödyksi. Jäljellä olevat kalorit ja makrot jaetaan syömättömille aterioille niiden osuuksien suhteessa.
+  - Päivä-sivulla jokainen ateria on oma korttinsa (syöty / tavoite kcal ja edistymispalkki). Avattuna kortti näyttää makrot aterian tavoitetta vasten, ruoat makroineen, painikkeen ruoan lisäämiseen juuri sille aterialle sekä Ohita tänään -valinnan.
 
 ## Avoimet asiat
 - Suomalaisia tuotteita puuttuu Open Food Factsista. Tällainen tuote syötetään kerran käsin, ja sen jälkeen sovellus muistaa sen viivakoodin perusteella.
